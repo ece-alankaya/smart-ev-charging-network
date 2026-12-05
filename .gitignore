@@ -22,3 +22,52 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+# Local environment files and runtime secrets
+.env
+.env.*
+.envrc
+.envrc.*
+*.env
+*.env.*
+.envrc
+.envrc.*
+!.env.example
+!*.env.example
+secrets/
+.secrets/
+private-keys/
+*.[pP][eE][mM]
+*.[kK][eE][yY]
+*.[jJ][kK][sS]
+*.[pP]12
+*.[pP][fF][xX]
+*.[cC][rR][tT]
+*.[cC][eE][rR]
+*.[dD][eE][rR]
+*.[cC][eE][rR][tT]
+*.keystore
+*.truststore
+
+# Local IDE files and generated output
+.idea/
+.vscode/
+.settings/
+*.iml
+.classpath
+.project
+target/
+node_modules/
+dist/
+
+# Temporary files
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Track the Maven bootstrap JAR if a Wrapper distribution uses one.
+!**/.mvn/wrapper/maven-wrapper.jar

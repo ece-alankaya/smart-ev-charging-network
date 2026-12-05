@@ -1,0 +1,125 @@
+import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { setupServer } from 'msw/node';
+import { http, HttpResponse } from 'msw';
+import { localInput } from '../src/utils/time';
+import { createHandlers } from '../src/mocks/handlers';
+import App from '../src/App';
+import { createClient } from '../src/services/client';
+const server=setupServer(...createHandlers());
+beforeAll(()=>server.listen({onUnhandledRequest:'error'}));
+afterEach(()=>{cleanup();server.resetHandlers();});
+afterAll(()=>server.close());
+const renderAt=path=>render(<MemoryRouter initialEntries={[path]}><App/></MemoryRouter>);
+const user=(name='demo')=>({email:name+'@example.test',password:'fixture-pass-123'});
+
+test('protected route leads to login and registration checks password confirmation',async()=>{
+  renderAt('/reservations');
+  expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeTruthy();
+  fireEvent.click(screen.getByRole('link',{name:'Create an account'}));
+  fireEvent.change(screen.getByLabelText('Email address'),{target:{value:user().email}});
+  fireEvent.change(screen.getByLabelText('Password',{exact:true}),{target:{value:user().password}});
+  fireEvent.change(screen.getByLabelText('Confirm password'),{target:{value:'wrong'}});
+  fireEvent.click(screen.getByRole('button',{name:'Create account'}));
+  expect((await screen.findByRole('alert')).textContent).toContain('Passwords do not match.');
+});
+
+test('registers, signs in, filters stations and selects a charging point',async()=>{
+  renderAt('/register');
+  fireEvent.change(screen.getByLabelText('Email address'),{target:{value:user('ui').email}});
+  for(const label of ['Password','Confirm password']) fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value:user('ui').password}});
+  fireEvent.click(screen.getByRole('button',{name:'Create account'}));
+  await screen.findByRole('heading',{name:'Welcome back'});
+  fireEvent.change(screen.getByLabelText('Email address'),{target:{value:user('ui').email}});
+  fireEvent.change(screen.getByLabelText('Password',{exact:true}),{target:{value:user('ui').password}});
+  fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+  await screen.findByRole('heading',{name:'Charging overview'});
+  fireEvent.click(screen.getByRole('link',{name:'Stations',exact:true}));
+  fireEvent.change(screen.getByLabelText('Location'),{target:{value:'Istanbul'}});
+  fireEvent.change(screen.getByLabelText('Connector'),{target:{value:'TYPE_2'}});
+  fireEvent.change(screen.getByLabelText('Minimum power (kW)'),{target:{value:'20'}});
+  fireEvent.click(screen.getByRole('button',{name:'Apply filters'}));
+  await waitFor(()=>expect(screen.getAllByRole('link',{name:/View station/})).toHaveLength(1));
+  fireEvent.click(screen.getByRole('link',{name:/View station/}));
+  await screen.findByRole('heading',{name:'Point 101'});
+  fireEvent.click(screen.getAllByRole('link',{name:'Select charging point'})[0]);
+  expect(await screen.findByRole('heading',{name:'Reserve a charging point'})).toBeTruthy();
+  expect(await screen.findByRole('heading',{name:'Point 101'})).toBeTruthy();
+});
+
+test('mock API supports overlap, ownership, charging recovery and payment',async()=>{
+  let now=Date.parse('2030-01-01T10:00:00Z');
+  server.use(...createHandlers({now:()=>now,transitionMs:100,billingMs:500}));
+  let token=null;
+  const api=createClient({token:()=>token});
+  const credentials=user('lifecycle');
+  await api('/api/auth/register',{method:'POST',body:credentials});
+  token=(await api('/api/auth/login',{method:'POST',body:credentials})).data.accessToken;
+  const owner=token;
+  const body={chargingPointId:101,startTime:new Date(now+1000).toISOString(),endTime:new Date(now+120000).toISOString()};
+  const query=new URLSearchParams(body);
+  expect((await api('/api/reservations/availability?'+query)).data.available).toBe(true);
+  const create=key=>api('/api/reservations',{method:'POST',body,key});
+  const firstKey=crypto.randomUUID(), created=await create(firstKey);
+  expect(created.status).toBe(201);
+  expect((await create(firstKey)).data).toEqual(created.data);
+  await expect(create(crypto.randomUUID())).rejects.toMatchObject({status:409,code:'RESERVATION_OVERLAP'});
+  expect((await api('/api/reservations/availability?'+query)).data.available).toBe(false);
+
+  const foreign=user('foreign');
+  await api('/api/auth/register',{method:'POST',body:foreign});
+  token=(await api('/api/auth/login',{method:'POST',body:foreign})).data.accessToken;
+  await expect(api('/api/reservations/201')).rejects.toMatchObject({status:403});
+  token=owner;now+=1000;
+  const start=await api('/api/charging-sessions/start',{method:'POST',body:{reservationId:created.data.id},key:crypto.randomUUID()});
+  expect(start).toMatchObject({status:202,data:{status:'STARTING'}});
+  now+=2100;
+  expect((await api(start.location)).data.status).toBe('ACTIVE');
+  const stop=await api(start.location+'/stop',{method:'PATCH',key:crypto.randomUUID()});
+  expect(stop).toMatchObject({status:202,data:{status:'STOPPING'}});
+  now+=100;
+  const billPath='/api/bills/by-session/'+start.data.id;
+  await expect(api(billPath)).rejects.toMatchObject({status:404});
+  now+=500;
+  const bill=(await api(billPath)).data;
+  expect(bill).toMatchObject({id:401,status:'UNPAID'});
+  const payment='/api/bills/'+bill.id+'/pay', key=crypto.randomUUID();
+  const paid=await api(payment,{method:'POST',key});
+  expect(paid.data.status).toBe('PAID');
+  expect((await api(payment,{method:'POST',key})).data.paidAt).toBe(paid.data.paidAt);
+  const other=await api('/api/reservations',{method:'POST',key:crypto.randomUUID(),body:{
+    chargingPointId:102,startTime:new Date(now+1000).toISOString(),endTime:new Date(now+60000).toISOString()}});
+  expect((await api(other.location+'/cancel',{method:'PATCH'})).data.status).toBe('CANCELLED');
+});
+
+test('reservation submission is single flight and keeps its key on 503',async()=>{
+  const paths=[];
+  let release;
+  server.use(...createHandlers());
+  server.use(http.post('*/api/reservations',async ({request})=>{
+    paths.push(request.headers.get('Idempotency-Key'));
+    if(paths.length===1)await new Promise(resolve=>{release=resolve;});
+    return HttpResponse.json({status:503,code:'DEPENDENCY_UNAVAILABLE',message:'Try again shortly.'},{status:503});
+  }));
+  const credentials=user('retry');
+  await createClient()('/api/auth/register',{method:'POST',body:credentials});
+  renderAt('/reservations/new?point=101');
+  fireEvent.change(screen.getByLabelText('Email address'),{target:{value:credentials.email}});
+  fireEvent.change(screen.getByLabelText('Password',{exact:true}),{target:{value:credentials.password}});
+  fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
+  await screen.findByRole('heading',{name:'Point 101'});
+  fireEvent.change(screen.getByLabelText('Start time'),{target:{value:localInput(Date.now()+180000)}});
+  fireEvent.change(screen.getByLabelText('End time'),{target:{value:localInput(Date.now()+360000)}});
+  fireEvent.click(screen.getByRole('button',{name:'Check availability'}));
+  const confirm=await screen.findByRole('button',{name:'Confirm reservation'});
+  const form=confirm.closest('form');
+  fireEvent.submit(form);fireEvent.submit(form);
+  await waitFor(()=>expect(paths).toHaveLength(1));
+  release();
+  expect((await screen.findByRole('alert')).textContent).toContain('Try again shortly.');
+  fireEvent.click(screen.getByRole('button',{name:'Confirm reservation'}));
+  await waitFor(()=>expect(paths).toHaveLength(2));
+  expect(paths[0]).toMatch(/^[0-9a-f-]{36}$/i);
+  expect(paths[1]).toBe(paths[0]);
+});
