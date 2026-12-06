@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: station-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/station_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: ${JWT_PUBLIC_KEY_FILE:file:../local-keys/public.pem}
+
+station:
+  security:
+    service-key: ${RESERVATION_TO_STATION_KEY:dev-station-key}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
