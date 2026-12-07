@@ -18,7 +18,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          public-key-location: ${JWT_PUBLIC_KEY_FILE:file:../local-keys/public.pem}
+          public-key-location: ${JWT_PUBLIC_KEY_FILE:file:./local-keys/public.pem}
 
 station:
   security:
