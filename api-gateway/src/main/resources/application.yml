@@ -1,0 +1,59 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/auth_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: ${JWT_PUBLIC_KEY_FILE:file:./local-keys/public.pem}
+  cloud:
+    gateway:
+      mvc:
+        routes:
+          - id: block-internal
+            uri: no://op
+            predicates:
+              - Path=/internal/**
+            filters:
+              - SetStatus=403
+          - id: station-service
+            uri: ${STATION_SERVICE_URL:http://localhost:8081}
+            predicates:
+              - Path=/api/stations/**,/api/charging-points/**
+          - id: reservation-service
+            uri: ${RESERVATION_SERVICE_URL:http://localhost:8082}
+            predicates:
+              - Path=/api/reservations/**
+          - id: charging-service
+            uri: ${CHARGING_SERVICE_URL:http://localhost:8083}
+            predicates:
+              - Path=/api/charging-sessions/**
+          - id: billing-service
+            uri: ${BILLING_SERVICE_URL:http://localhost:8084}
+            predicates:
+              - Path=/api/bills/**
+
+gateway:
+  jwt:
+    private-key-location: ${JWT_PRIVATE_KEY_FILE:file:./local-keys/private.pem}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
