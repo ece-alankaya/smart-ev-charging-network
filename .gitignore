@@ -25,3 +25,13 @@ replay_pid*
 
 local-keys/
 .idea/
+
+# Build outputs
+target/
+out/
+
+# Environment & Keys
+.env
+.env.*
+!.env.example
+*.pem
