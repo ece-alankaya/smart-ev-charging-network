@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/auth';
 import { Brand } from '../../components/Layout';
 import { Button, ErrorNotice, Field } from '../../components/ui';
-import { isMock } from '../../services/client';
 export function AuthPage({ register = false }) {
   const { user, api, signIn } = useAuth();
   const navigate = useNavigate(), location = useLocation();
@@ -13,8 +12,12 @@ export function AuthPage({ register = false }) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const email = fields.get('email').trim(), password = fields.get('password');
-    const bytes = new TextEncoder().encode(password).length;
-    if (bytes < 8 || bytes > 72) return setError(new Error('Enter a password between 8 and 72 UTF-8 bytes.'));
+    if (Array.from(password).length < 8) {
+      return setError(new Error('Enter a password with at least 8 characters.'));
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      return setError(new Error('Your password is too long. Try using fewer characters.'));
+    }
     if (register && password !== fields.get('confirm')) return setError(new Error('Passwords do not match.'));
     setBusy(true); setError(null);
     try {
@@ -27,7 +30,6 @@ export function AuthPage({ register = false }) {
   }
   return <div className="auth-shell"><div className="auth-graphic"><Brand/><div><div className="station-graphic" aria-hidden="true"><span>ϟ</span></div><h2>Power for<br/>the road ahead.</h2><p>Plan, charge and track every journey.</p></div></div>
     <main className="auth-main"><div className="auth-form">
-      {isMock && <span className="mode">Mock demo</span>}
       <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
       <p>{register ? 'Set up your Voltline account.' : 'Sign in to manage your charging.'}</p>
       {location.state?.registered && <div className="notice" role="status">Account created. You can now sign in.</div>}

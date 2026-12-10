@@ -1,6 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../app/auth';
-import { isMock } from '../services/client';
 const links = [
   ['/', 'Overview', '◈'], ['/stations', 'Stations', '⌖'], ['/reservations', 'Reservations', '▣'],
   ['/charging', 'Charging', 'ϟ'], ['/bills', 'Billing', '▤']
@@ -16,7 +15,7 @@ export function Layout() {
       <div className="sidebar-foot"><span className="signal"/> EV Charging Network</div>
     </aside>
     <div className="workspace"><div className="topbar"><div className="breadcrumb">Workspace <span>/</span> {section}</div>
-      <div className="identity">{isMock && <span className="mode">Mock demo</span>}<span className="avatar">{user.email[0].toUpperCase()}</span><span className="mail">{user.email}</span><button onClick={signOut}>Log out</button></div></div>
+      <div className="identity"><span className="avatar">{user.email[0].toUpperCase()}</span><span className="mail">{user.email}</span><button onClick={signOut}>Log out</button></div></div>
       <main id="main" tabIndex={-1}><Outlet /></main>
     </div>
   </div>;

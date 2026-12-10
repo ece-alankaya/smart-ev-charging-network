@@ -1,12 +1,12 @@
-import bosphorus from './karakoy-bosphorus.webp';
+import levent from './levent-hotel.jpg';
 import moda from './moda-coast.webp';
-import eymir from './eymir-lake.webp';
+import atasehir from './atasehir-mall.jpg';
 import fallback from './default-station.webp';
 
 const stationImages = new Map([
-  ['Bosphorus Charging Hub', { src: bosphorus, alt: 'Representative view of the Karaköy waterfront and a ferry on the Bosphorus' }],
+  ['Levent Hotel Charging Station', { src: levent, alt: 'Electric car plugged into a charger at a modern hotel parking entrance' }],
   ['Moda Park & Charge', { src: moda, alt: 'Representative view of the Moda coast, with a seaside promenade and green space' }],
-  ['Eymir Fast Charge', { src: eymir, alt: 'Representative view of Lake Eymir surrounded by woodland and hills' }]
+  ['Ataşehir Shopping Mall Charging Station', { src: atasehir, alt: 'Electric car plugged into a charging unit in an indoor shopping mall parking garage' }]
 ]);
 
 const defaultImage = { src: fallback, alt: 'Representative EV charging point in a landscaped setting' };
