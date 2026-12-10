@@ -16,4 +16,4 @@ async function start() {
   }
   root.render(<BrowserRouter><App /></BrowserRouter>);
 }
-start().catch(() => root.render(<main><h1>Could not start Voltline</h1><p>Check the local mock worker configuration and reload.</p></main>));
+start().catch(() => root.render(<main><h1>Could not start WattWay</h1><p>Check the local mock worker configuration and reload.</p></main>));

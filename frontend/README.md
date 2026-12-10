@@ -1,4 +1,4 @@
-# Voltline frontend
+# WattWay frontend
 
 Tek React uygulaması, Vite geliştirme sunucusu ve React Router kullanır. Ortak API istemcisi Gateway’e yönelir. Feature modülleri `src/features/`, mock senaryoları `src/mocks/`, ortak tasarım ve gezinme `src/components/` ve `src/styles/` altındadır.
 

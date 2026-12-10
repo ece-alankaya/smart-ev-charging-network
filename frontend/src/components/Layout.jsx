@@ -4,7 +4,7 @@ const links = [
   ['/', 'Overview', '◈'], ['/stations', 'Stations', '⌖'], ['/reservations', 'Reservations', '▣'],
   ['/charging', 'Charging', 'ϟ'], ['/bills', 'Billing', '▤']
 ];
-export function Brand() { return <Link to="/" className="brand"><span aria-hidden="true">ϟ</span>voltline<b>.</b></Link>; }
+export function Brand() { return <Link to="/" className="brand"><span aria-hidden="true">ϟ</span>WattWay<b>.</b></Link>; }
 export function Layout() {
   const { user, signOut } = useAuth();
   const location = useLocation();

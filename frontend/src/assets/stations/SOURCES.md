@@ -1,6 +1,6 @@
 # Station image sources
 
-All four assets are photorealistic illustrations generated with OpenAI ImageGen for Voltline. The three location images were revised using their first versions as landscape references and the original default image as a charger-design reference. No third-party photographs, stock assets, or brand logos were supplied. The images depict fictional charging sites and are not photographs of verified facilities.
+All four assets are photorealistic illustrations generated with OpenAI ImageGen for WattWay. The three location images were revised using their first versions as landscape references and the original default image as a charger-design reference. No third-party photographs, stock assets, or brand logos were supplied. The images depict fictional charging sites and are not photographs of verified facilities.
 
 | File | Representative subject |
 | --- | --- |

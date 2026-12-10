@@ -31,12 +31,12 @@ export function AuthPage({ register = false }) {
   return <div className="auth-shell"><div className="auth-graphic"><Brand/><div><div className="station-graphic" aria-hidden="true"><span>ϟ</span></div><h2>Power for<br/>the road ahead.</h2><p>Plan, charge and track every journey.</p></div></div>
     <main className="auth-main"><div className="auth-form">
       <h1>{register ? 'Create your account' : 'Welcome back'}</h1>
-      <p>{register ? 'Set up your Voltline account.' : 'Sign in to manage your charging.'}</p>
+      <p>{register ? 'Set up your WattWay account.' : 'Sign in to manage your charging.'}</p>
       {location.state?.registered && <div className="notice" role="status">Account created. You can now sign in.</div>}
       <form onSubmit={submit}><Field label="Email address" name="email" type="email" autoComplete="email" required maxLength={254}/>
         <Field label="Password" name="password" type="password" required autoComplete={register ? 'new-password' : 'current-password'}/>
         {register && <Field label="Confirm password" name="confirm" type="password" required autoComplete="new-password"/>}
         <ErrorNotice error={error}/><Button busy={busy} disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</Button>
-      </form><p>{register ? 'Already have an account? ' : 'New to Voltline? '}<Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+      </form><p>{register ? 'Already have an account? ' : 'New to WattWay? '}<Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
     </div></main></div>;
 }

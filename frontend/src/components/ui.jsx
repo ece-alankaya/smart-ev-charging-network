@@ -13,8 +13,7 @@ export const Badge = ({ value }) => <span className={'badge ' + value?.toLowerCa
 export const Loading = () => <div className="skeleton" role="status" aria-label="Loading"><i/><i/><i/></div>;
 export const Empty = ({ title = 'Nothing here yet', children }) => <Card className="empty"><h3>{title}</h3>{children}</Card>;
 export function ErrorNotice({ error, retry }) {
-  return error && <div className="notice error" role="alert"><div>{error.message}
-    {error.requestId && <small>Request ID {error.requestId}</small>}</div>
+  return error && <div className="notice error" role="alert"><div>{error.message}</div>
     {retry && <Button type="button" className="secondary" onClick={retry}>Try again</Button>}</div>;
 }
 export const Field = ({ label, children, ...props }) => <label className="field">{label}{children ?? <input {...props} />}</label>;
