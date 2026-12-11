@@ -1,7 +1,7 @@
 # Standalone slice. Supply an existing Reservation URL accessible from this Docker network.
 services:
   charging-db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: charging_db
       POSTGRES_USER: ${CHARGING_DB_USER:?set CHARGING_DB_USER}
@@ -15,7 +15,7 @@ services:
       retries: 15
 
   billing-db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: billing_db
       POSTGRES_USER: ${BILLING_DB_USER:?set BILLING_DB_USER}

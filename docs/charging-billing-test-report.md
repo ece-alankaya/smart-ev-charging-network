@@ -1,6 +1,6 @@
 # Charging ve Billing test raporu
 
-Java 21 ile iki Maven paketi başarılı. Son Java 21 çalıştırmasında Charging tarafında 9, Billing tarafında 5 test geçti. PostgreSQL entegrasyon testleri iki ayrı PostgreSQL 16.14 veritabanında Flyway migration'larını uyguladı.
+Java 21 hedefiyle iki Maven paketi başarılı. Java 21 doğrulamasında Charging tarafında 9, Billing tarafında 5 test geçti. PostgreSQL 17.12 doğrulaması yerel JDK 27 çalışma zamanı ve Java 21 derleme hedefiyle yapıldı: Charging tarafında 9, Billing tarafında 5 test geçti; iki Flyway migration'ı başarıyla uygulandı.
 
 | Kontrol | Sonuç |
 |---|---|
