@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChargingSessionCompleted v1",
+  "type": "object",
+  "required": [
+    "eventId",
+    "eventType",
+    "schemaVersion",
+    "occurredAt",
+    "data"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "const": "ChargingSessionCompleted"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "sessionId",
+        "reservationId",
+        "userId",
+        "stationId",
+        "chargingPointId",
+        "startedAt",
+        "endedAt",
+        "durationSeconds",
+        "energyKwh",
+        "pricePerKwh",
+        "currency"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reservationId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "userId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stationId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chargingPointId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "energyKwh": {
+          "type": "number",
+          "minimum": 0,
+          "multipleOf": 0.001,
+          "exclusiveMaximum": 1000000000000000
+        },
+        "pricePerKwh": {
+          "type": "number",
+          "minimum": 0,
+          "multipleOf": 0.0001,
+          "exclusiveMaximum": 100000000000000
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+name: Charging and Billing CI
+
+on:
+  push:
+    branches: [main, feature/charging-billing]
+    paths:
+      - 'charging-service/**'
+      - 'billing-service/**'
+      - '.github/workflows/charging-billing.yml'
+  pull_request:
+    paths:
+      - 'charging-service/**'
+      - 'billing-service/**'
+      - '.github/workflows/charging-billing.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [charging-service, billing-service]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: comp301_test
+          POSTGRES_USER: comp301_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U comp301_test -d comp301_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            ${{ matrix.module }}/pom.xml
+            ${{ matrix.module }}/.mvn/wrapper/maven-wrapper.properties
+      - name: Run Maven and PostgreSQL tests
+        working-directory: ${{ matrix.module }}
+        run: ./mvnw -B -ntp verify
+        env:
+          RUN_POSTGRES_TESTS: 'true'
+          DB_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/comp301_test
+          DB_USERNAME: comp301_test
+          DB_PASSWORD: ''
+          RABBITMQ_USERNAME: unused
+          RABBITMQ_PASSWORD: unused
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.module }}-test-reports
+          path: ${{ matrix.module }}/target/surefire-reports/*.xml

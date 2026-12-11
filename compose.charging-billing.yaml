@@ -1,0 +1,89 @@
+# Standalone slice. Supply an existing Reservation URL accessible from this Docker network.
+services:
+  charging-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: charging_db
+      POSTGRES_USER: ${CHARGING_DB_USER:?set CHARGING_DB_USER}
+      POSTGRES_PASSWORD: ${CHARGING_DB_PASSWORD:?set CHARGING_DB_PASSWORD}
+    volumes:
+      - charging-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d charging_db -U \"$$POSTGRES_USER\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  billing-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: billing_db
+      POSTGRES_USER: ${BILLING_DB_USER:?set BILLING_DB_USER}
+      POSTGRES_PASSWORD: ${BILLING_DB_PASSWORD:?set BILLING_DB_PASSWORD}
+    volumes:
+      - billing-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d billing_db -U \"$$POSTGRES_USER\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?set RABBITMQ_USERNAME}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  charging-service:
+    build: ./charging-service
+    environment:
+      DB_URL: jdbc:postgresql://charging-db:5432/charging_db
+      DB_USERNAME: ${CHARGING_DB_USER}
+      DB_PASSWORD: ${CHARGING_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      JWT_PUBLIC_KEY_FILE: /keys/public.pem
+      RESERVATION_SERVICE_URL: ${RESERVATION_SERVICE_URL:?set RESERVATION_SERVICE_URL}
+      CHARGING_TO_RESERVATION_KEY: ${CHARGING_TO_RESERVATION_KEY:?set CHARGING_TO_RESERVATION_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH:?set JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+    ports: ["127.0.0.1:8083:8083"]
+    depends_on:
+      charging-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  billing-service:
+    build: ./billing-service
+    environment:
+      DB_URL: jdbc:postgresql://billing-db:5432/billing_db
+      DB_USERNAME: ${BILLING_DB_USER}
+      DB_PASSWORD: ${BILLING_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      JWT_PUBLIC_KEY_FILE: /keys/public.pem
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH:?set JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+    ports: ["127.0.0.1:8084:8084"]
+    depends_on:
+      billing-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  charging-data:
+  billing-data:
+  rabbit-data:
