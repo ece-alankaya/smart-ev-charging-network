@@ -38,12 +38,13 @@ class StationServiceIntegrationTest {
     @Test
     void listStations_filtersByLocationAndConnector() throws Exception {
         mockMvc.perform(get("/api/stations")
-                        .param("location", "Karaköy")
+                        .param("location", "Levent")
                         .param("connectorType", "CCS")
                         .param("available", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(1));
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("Levent Hotel Charging Station"));
     }
 
     @Test
