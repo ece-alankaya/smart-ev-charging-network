@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth_test_db
+    username: postgres
+    password: postgres
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: file:../local-keys/public.pem
+
+gateway:
+  cors:
+    allowed-origin: http://localhost:5173
+  jwt:
+    private-key-location: file:../local-keys/private.pem

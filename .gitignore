@@ -71,3 +71,7 @@ Thumbs.db
 
 # Track the Maven bootstrap JAR if a Wrapper distribution uses one.
 !**/.mvn/wrapper/maven-wrapper.jar
+
+# Additional shared rules
+local-keys/
+out/
