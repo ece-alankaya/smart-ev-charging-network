@@ -17,7 +17,7 @@ concurrency:
 jobs:
   regression:
     name: Five backend modules and React regression
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -36,12 +36,7 @@ jobs:
           node-version: '26.14.0'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Prepare Maven wrappers on Linux
-        shell: bash
-        run: |
-          for module in api-gateway station-service reservation-service charging-service billing-service; do
-            sed -i 's/\r$//' "$module/mvnw" "$module/.mvn/wrapper/maven-wrapper.properties"
-            chmod +x "$module/mvnw"
-          done
+      - name: Verify preinstalled Maven
+        run: mvn --version
       - name: Build and test all modules with isolated PostgreSQL
-        run: python3 scripts/run_regression.py
+        run: python3 scripts/run_regression.py --system-maven

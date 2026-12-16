@@ -28,11 +28,11 @@ Demo: http://localhost:5173 (yalnızca çalıştırılan bilgisayarda); Gateway 
 
 ## 2. GitHub Actions
 
-`.github/workflows/charging-billing.yml` dosyası entegrasyon branch'ında ekip çapında **Watway CI** workflow'una genişletilmiştir; Sude'nin orijinal feature branch'ı değiştirilmez. Push ile integration/watway ve main, bu branch'ları hedefleyen pull request'lerde çalışır. Standart ubuntu-latest runner, Java 21, Node 26.14.0, Docker, Maven Wrapper ve Python kullanılır. Java 21 proje hedefi, Node sürümü yerel doğrulamada kullanılan sürümdür.
+`.github/workflows/charging-billing.yml` dosyası entegrasyon branch'ında ekip çapında **Watway CI** workflow'una genişletilmiştir; Sude'nin orijinal feature branch'ı değiştirilmez. Push ile integration/watway ve main, bu branch'ları hedefleyen pull request'lerde çalışır. Standart ubuntu-24.04 runner, Java 21, Node 26.14.0, Docker, runner üzerinde kurulu Maven ve Python kullanılır. Java 21 proje hedefi, Node sürümü yerel doğrulamada kullanılan sürümdür.
 
-Workflow ortak `scripts/run_regression.py` çalıştırarak beş backend'in bağımsız PostgreSQL test veritabanlarıyla Maven clean verify adımını ve frontend kurulum, transport, Vitest, production build, audit adımlarını yürütür. Geçici veritabanı ve RSA test anahtarları sadece runner'da üretilir. Gerçek entegrasyon parolaları gerekli değildir. GitHub workflow izinleri yalnızca contents: read; registry push veya cloud deploy adımı yoktur. CI hataları işin başarısız olmasıyla görünür. Yerel gerçek RabbitMQ ve uçtan uca testler ayrı çalıştırılmıştır; bu CI job'ı onların yerine geçmez.
+Workflow ortak `scripts/run_regression.py --system-maven` çalıştırarak beş backend'in bağımsız PostgreSQL test veritabanlarıyla Maven clean verify adımını ve frontend kurulum, transport, Vitest, production build, audit adımlarını yürütür. Geçici veritabanı ve RSA test anahtarları sadece runner'da üretilir. Gerçek entegrasyon parolaları gerekli değildir. GitHub workflow izinleri yalnızca contents: read; registry push veya cloud deploy adımı yoktur. CI hataları işin başarısız olmasıyla görünür. Yerel gerçek RabbitMQ ve uçtan uca testler ayrı çalıştırılmıştır; bu CI job'ı onların yerine geçmez.
 
-Doğrulama: integration/watway branch'ına gönderimden sonra GitHub Actions ekranında Watway CI, commit SHA ve adım sonuçları incelenmelidir. Şu an workflow hazırlanmıştır; GitHub üzerinde başarı henüz doğrulanmamıştır. Çalıştırmadan önce repository görünürlüğü ve hesap kullanım koşulları kontrol edilir. Standart hosted runner public repository'de ücretsizdir; private repository'de dahil kullanım aşılırsa ücret oluşabilir. Hesapta ücretli aşım riski varsa çalıştırmayın. Sırf CI için repo görünürlüğü değiştirilmez. Concurrency ve 40 dakikalık job timeout gereksiz tekrar kullanımını sınırlar; bunlar fatura garantisi değildir.
+Doğrulama: integration/watway branch'ına gönderimden sonra GitHub Actions ekranında Watway CI, commit SHA ve adım sonuçları incelenmelidir. İlk çalıştırmada (#3, commit 25291ff) beş backend için Maven Wrapper ZIP indirme hatası alındı; backend testleri başlamadı. PostgreSQL hazırlığı ile frontend 15/15, build ve audit başarılıydı. CI, önceden kurulu Maven kullanımına geçirildi; yerel varsayılan Maven Wrapper değişmedi. Düzeltilmiş workflow'un GitHub sonucu henüz doğrulanmamıştır. Çalıştırmadan önce repository görünürlüğü ve hesap kullanım koşulları kontrol edilir. Standart hosted runner public repository'de ücretsizdir; private repository'de dahil kullanım aşılırsa ücret oluşabilir. Hesapta ücretli aşım riski varsa çalıştırmayın. Sırf CI için repo görünürlüğü değiştirilmez. Concurrency ve 40 dakikalık job timeout gereksiz tekrar kullanımını sınırlar; bunlar fatura garantisi değildir.
 
 ## 3. Ücretsiz kaynaklar ve sınırlar
 
@@ -56,5 +56,7 @@ Resmi referanslar (16 Aralık 2026 kontrolü):
 - Yerel Compose: doğrulandı; beş uygulama, beş veritabanı ve RabbitMQ çalıştı.
 - Gerçek frontend, uçtan uca akış ve broker kurtarma: doğrulandı.
 - Ortak yerel regresyon: 87/87 (backend ve ayrı frontend çalıştırmaları).
-- GitHub Actions: yapılandırıldı; gerçek Actions logu bekleniyor.
+- GitHub Actions: ilk çalışma kısmen başarılı, Maven indirme hatası düzeltmesi hazır; yeni Actions sonucu bekleniyor.
 - Hosted deployment: henüz yok; doğrulanmış yerel dağıtım mevcut.
+
+- Ubuntu 24.04 runner araç envanteri: https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md

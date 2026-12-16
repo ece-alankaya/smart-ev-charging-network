@@ -53,7 +53,11 @@ def totals(module):
     return result
 
 
-def run(port):
+def run(port, system_maven=False):
+    # CI uses the runner's installed Maven; local runs keep the Maven Wrapper.
+    maven_path = shutil.which("mvn") if system_maven else None
+    if system_maven and not maven_path:
+        raise RuntimeError("--system-maven requires mvn on PATH")
     name = "watway-regression-" + uuid.uuid4().hex[:10]
     password = secrets.token_hex(32)
     run_env = os.environ.copy()
@@ -111,8 +115,8 @@ def run(port):
                 is_can = module in ("api-gateway", "station-service")
                 module_env["JWT_PUBLIC_KEY_FILE"] = public.as_uri() if is_can else str(public)
                 module_env["JWT_PRIVATE_KEY_FILE"] = private.as_uri()
-                wrapper = "mvnw.cmd" if os.name == "nt" else "./mvnw"
-                build = command([wrapper, "-B", "-ntp", "clean", "verify"],
+                maven = maven_path or ("mvnw.cmd" if os.name == "nt" else "./mvnw")
+                build = command([maven, "-B", "-ntp", "clean", "verify"],
                                 cwd=ROOT / module, env=module_env, check=False)
                 try:
                     tests, failures, errors, skipped = totals(module)
@@ -152,7 +156,9 @@ def run(port):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db-port", type=int, default=55432)
+    parser.add_argument("--system-maven", action="store_true",
+                        help="Use installed mvn instead of downloading the Maven Wrapper distribution")
     options = parser.parse_args()
     if not 1024 <= options.db_port <= 65535 or options.db_port in (5432, 8080, 8081, 8082, 8083, 8084):
         parser.error("Choose a separate unused high port for the temporary regression DB.")
-    sys.exit(run(options.db_port))
+    sys.exit(run(options.db_port, options.system_maven))

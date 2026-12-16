@@ -25,7 +25,7 @@ py -3 scripts/system_integration_test.py --broker-outage
 | M4 otomatik normal senaryo | Başarılı — rezervasyon #3, oturum #2, fatura #2: 3,85 TRY, PAID; 409, 403, idempotency, tek ödeme, eşleşen event ID |
 | M4 RabbitMQ kesinti/kurtarma | Başarılı — rezervasyon #4, oturum #3; broker kapalıyken COMPLETED ve PENDING outbox, fatura 404; yeniden başlatma sonrası fatura #3: 4,20 TRY, PAID, eşleşen event ID |
 | Birleşik backend ve frontend regresyonu | Başarılı (ayrı yeniden çalıştırmalar dahil): 87/87 test, build başarılı, npm audit 0 güvenlik açığı |
-| Ortak CI | M5 workflow hazırlandı; GitHub Actions çalıştırması henüz doğrulanmadı |
+| Ortak CI | İlk çalışma #3: backend Maven dağıtım indirme hatası nedeniyle başlamadı; frontend 15/15, build ve audit başarılı. Düzeltmenin sonucu bekleniyor. |
 
 M4 sonuçlarına yalnızca gerçek çalıştırma çıktıları işlenecektir. Önceki bireysel test raporları geçmiş kanıt olarak korunur.
 
@@ -67,3 +67,9 @@ npm.cmd audit
 ```
 
 Sınırlar: testler örnek veri ve simüle şarj/ödeme kullanır; üretim yükü, fiziksel donanım ve gerçek ödeme test edilmemiştir. CI sonucu, hosted deployment ve gelecekteki bağımlılık güvenliği için yerel sonuçlar kanıt olarak sunulamaz.
+
+### İlk GitHub Actions doğrulaması (#3, commit 25291ff)
+
+GitHub Actions run 49829770455, 16 Aralık 2026: Java 21 kurulumu, Docker PostgreSQL ve beş test veritabanı oluşturma başarılı. Beş Maven Wrapper çağrısında Maven 3.10.2 dağıtım ZIP'i wget ile indirilemedi; backend test sayısı sıfır ve job başarısızdır. Node transport 5/5, Vitest 10/10, frontend production build ve npm audit (0 güvenlik açığı) CI ortamında başarıyla tamamlandı. Bu yüzden bütün CI başarılı olarak raporlanamaz. GitHub runner'ın kurulu Maven'ı seçen `--system-maven` seçeneği eklendi; testlerin kapsamı, clean verify ve skip/failure kontrolleri korunmuştur. Windows için varsayılan Maven Wrapper akışı değişmemiştir. Yeni workflow sonucu ayrıca kaydedilecektir.
+
+CI logu: https://github.com/ece-alankaya/smart-ev-charging-network/actions/runs/49829770455
