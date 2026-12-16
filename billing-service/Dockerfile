@@ -1,0 +1,13 @@
+FROM eclipse-temurin:21-jdk-jammy AS build
+WORKDIR /app
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+COPY src src
+RUN chmod +x mvnw && ./mvnw -B -ntp -DskipTests package
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /app/target/billing-service-0.0.1-SNAPSHOT.jar app.jar
+USER 10001
+EXPOSE 8084
+HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=5 CMD curl --fail --silent --max-time 4 "http://127.0.0.1:${SERVER_PORT:-8084}/actuator/health/readiness" || exit 1
+ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -1,0 +1,19 @@
+{
+  "eventId": "28dd5c78-6eef-42b2-b23e-5f933682201f",
+  "eventType": "ChargingSessionCompleted",
+  "schemaVersion": 1,
+  "occurredAt": "2026-12-10T14:30:00Z",
+  "data": {
+    "sessionId": 301,
+    "reservationId": 201,
+    "userId": 10,
+    "stationId": 1,
+    "chargingPointId": 101,
+    "startedAt": "2026-12-10T14:00:00Z",
+    "endedAt": "2026-12-10T14:30:00Z",
+    "durationSeconds": 1800,
+    "energyKwh": 11,
+    "pricePerKwh": 7.5,
+    "currency": "TRY"
+  }
+}
