@@ -1,0 +1,577 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "COMP301 Charging API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Gateway origin"
+    }
+  ],
+  "paths": {
+    "/api/charging-sessions/start": {
+      "post": {
+        "tags": [
+          "charging-controller"
+        ],
+        "operationId": "start",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Use the same key when retrying the same operation."
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartChargingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Session is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative URL of the charging session"
+              }
+            }
+          },
+          "202": {
+            "description": "Start accepted, poll Location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative URL of the charging session"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "example": 2
+                },
+                "description": "Seconds before polling Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/StartConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    },
+    "/api/charging-sessions/{id}/stop": {
+      "patch": {
+        "tags": [
+          "charging-controller"
+        ],
+        "operationId": "stop",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Use the same key when retrying the same operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session is complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Stop accepted, poll Location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative URL of the charging session"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "example": 2
+                },
+                "description": "Seconds before polling Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/StopConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    },
+    "/api/charging-sessions/{id}": {
+      "get": {
+        "tags": [
+          "charging-controller"
+        ],
+        "operationId": "find",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    },
+    "/api/charging-sessions/me": {
+      "get": {
+        "tags": [
+          "charging-controller"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StartChargingRequest": {
+        "type": "object",
+        "properties": {
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "reservationId"
+        ]
+      },
+      "SessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "stationId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "chargingPointId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "STARTING",
+              "ACTIVE",
+              "STOPPING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "energyKwh": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "pricePerKwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "reservationId",
+          "userId",
+          "stationId",
+          "chargingPointId",
+          "status",
+          "startedAt",
+          "endedAt",
+          "durationSeconds",
+          "energyKwh",
+          "pricePerKwh",
+          "currency",
+          "failureCode",
+          "createdAt"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "code",
+          "message",
+          "path"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "gatewayJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "Http400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 400,
+              "error": "Invalid request",
+              "code": "INVALID_REQUEST",
+              "message": "Invalid request",
+              "path": "/api/charging-sessions/start"
+            }
+          }
+        }
+      },
+      "Http401": {
+        "description": "Valid gateway token required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 401,
+              "error": "Valid gateway token required",
+              "code": "UNAUTHENTICATED",
+              "message": "Valid gateway token required",
+              "path": "/api/charging-sessions/start"
+            }
+          }
+        }
+      },
+      "Http403": {
+        "description": "Resource belongs to another user or reservation access denied",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 403,
+              "error": "Resource belongs to another user or reservation access denied",
+              "code": "FORBIDDEN",
+              "message": "Resource belongs to another user or reservation access denied",
+              "path": "/api/charging-sessions/start"
+            }
+          }
+        }
+      },
+      "Http404": {
+        "description": "Resource does not exist",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 404,
+              "error": "Resource does not exist",
+              "code": "NOT_FOUND",
+              "message": "Resource does not exist",
+              "path": "/api/charging-sessions/start"
+            }
+          }
+        }
+      },
+      "StartConflict": {
+        "description": "Request or resource state conflicts with this operation Codes include SESSION_ALREADY_EXISTS and Reservation conflicts.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 409,
+              "error": "Request or resource state conflicts with this operation Codes include SESSION_ALREADY_EXISTS and Reservation conflicts.",
+              "code": "IDEMPOTENCY_KEY_REUSED",
+              "message": "Request or resource state conflicts with this operation Codes include SESSION_ALREADY_EXISTS and Reservation conflicts.",
+              "path": "/api/charging-sessions/start"
+            }
+          }
+        }
+      },
+      "Http503": {
+        "description": "Database or upstream service temporarily unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 503,
+              "error": "Database or upstream service temporarily unavailable",
+              "code": "DEPENDENCY_UNAVAILABLE",
+              "message": "Database or upstream service temporarily unavailable",
+              "path": "/api/charging-sessions/start"
+            }
+          }
+        }
+      },
+      "StopConflict": {
+        "description": "Request or resource state conflicts with this operation Codes include INVALID_SESSION_STATE and IDEMPOTENCY_KEY_REUSED.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 409,
+              "error": "Request or resource state conflicts with this operation Codes include INVALID_SESSION_STATE and IDEMPOTENCY_KEY_REUSED.",
+              "code": "IDEMPOTENCY_KEY_REUSED",
+              "message": "Request or resource state conflicts with this operation Codes include INVALID_SESSION_STATE and IDEMPOTENCY_KEY_REUSED.",
+              "path": "/api/charging-sessions/{id}/stop"
+            }
+          }
+        }
+      }
+    }
+  }
+}

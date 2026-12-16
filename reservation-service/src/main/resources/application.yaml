@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  application:
+    name: reservation-service
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/reservation_db}
+    username: ${DB_USERNAME:reservation_user}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+station:
+  base-url: ${STATION_SERVICE_URL:${STATION_BASE_URL:http://localhost:8081}}
+  service-key: ${RESERVATION_TO_STATION_KEY:${STATION_SERVICE_KEY:}}
+  connect-timeout: 500ms
+  read-timeout: 2s
+
+logging:
+  pattern:
+    level: '%5p [requestId:%X{requestId}]'
+
+springdoc:
+  override-with-generic-response: false
+  allowed-locales: [en]
+  api-docs:
+    enabled: ${RESERVATION_OPENAPI_ENABLED:true}
+    version: OPENAPI_3_0
+  swagger-ui:
+    version: '5.35.1'
+    enabled: ${RESERVATION_OPENAPI_ENABLED:true}
+    disable-swagger-default-url: true
+  paths-to-match:
+    - /api/reservations
+    - /api/reservations/**
+    - /internal/reservations/{id}/start-resolution

@@ -1,0 +1,45 @@
+name: Watway CI
+
+on:
+  push:
+    branches: [main, integration/watway]
+  pull_request:
+    branches: [main, integration/watway]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watway-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Five backend modules and React regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            **/.mvn/wrapper/maven-wrapper.properties
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Verify preinstalled Maven
+        run: mvn --version
+      - name: Build and test all modules with isolated PostgreSQL
+        run: |
+          docker pull public.ecr.aws/docker/library/postgres:17-alpine
+          docker tag public.ecr.aws/docker/library/postgres:17-alpine postgres:17-alpine
+          python3 scripts/run_regression.py --system-maven

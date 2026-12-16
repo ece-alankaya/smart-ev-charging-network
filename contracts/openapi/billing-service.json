@@ -1,0 +1,463 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "COMP301 Billing API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Gateway origin"
+    }
+  ],
+  "paths": {
+    "/api/bills/{id}/pay": {
+      "post": {
+        "tags": [
+          "billing-controller"
+        ],
+        "operationId": "pay",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Use the same key when retrying the same operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    },
+    "/api/bills/{id}": {
+      "get": {
+        "tags": [
+          "billing-controller"
+        ],
+        "operationId": "find",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    },
+    "/api/bills/me": {
+      "get": {
+        "tags": [
+          "billing-controller"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BillDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    },
+    "/api/bills/by-session/{sessionId}": {
+      "get": {
+        "tags": [
+          "billing-controller"
+        ],
+        "operationId": "findBySession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "exclusiveMinimum": 0,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/BillNotAvailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        },
+        "security": [
+          {
+            "gatewayJwt": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BillDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "sessionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "reservationId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "energyKwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "pricePerKwh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNPAID",
+              "PAID"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "reservationId",
+          "userId",
+          "energyKwh",
+          "pricePerKwh",
+          "amount",
+          "currency",
+          "status",
+          "createdAt",
+          "paidAt"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "code",
+          "message",
+          "path"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "gatewayJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "Http400": {
+        "description": "Invalid request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 400,
+              "error": "Invalid request",
+              "code": "INVALID_REQUEST",
+              "message": "Invalid request",
+              "path": "/api/bills/{id}/pay"
+            }
+          }
+        }
+      },
+      "Http401": {
+        "description": "Valid gateway token required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 401,
+              "error": "Valid gateway token required",
+              "code": "UNAUTHENTICATED",
+              "message": "Valid gateway token required",
+              "path": "/api/bills/{id}/pay"
+            }
+          }
+        }
+      },
+      "Http403": {
+        "description": "Resource belongs to another user or reservation access denied",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 403,
+              "error": "Resource belongs to another user or reservation access denied",
+              "code": "FORBIDDEN",
+              "message": "Resource belongs to another user or reservation access denied",
+              "path": "/api/bills/{id}/pay"
+            }
+          }
+        }
+      },
+      "Http404": {
+        "description": "Resource does not exist",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 404,
+              "error": "Resource does not exist",
+              "code": "NOT_FOUND",
+              "message": "Resource does not exist",
+              "path": "/api/bills/{id}/pay"
+            }
+          }
+        }
+      },
+      "Http409": {
+        "description": "Request or resource state conflicts with this operation",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 409,
+              "error": "Request or resource state conflicts with this operation",
+              "code": "IDEMPOTENCY_KEY_REUSED",
+              "message": "Request or resource state conflicts with this operation",
+              "path": "/api/bills/{id}/pay"
+            }
+          }
+        }
+      },
+      "Http503": {
+        "description": "Database or upstream service temporarily unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 503,
+              "error": "Database or upstream service temporarily unavailable",
+              "code": "DEPENDENCY_UNAVAILABLE",
+              "message": "Database or upstream service temporarily unavailable",
+              "path": "/api/bills/{id}/pay"
+            }
+          }
+        }
+      },
+      "BillNotAvailable": {
+        "description": "No bill exists yet for this session. A completed session can be polled for billing.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "timestamp": "2026-12-10T14:30:00Z",
+              "status": 404,
+              "error": "No bill exists yet for this session. A completed session can be polled for billing.",
+              "code": "NOT_FOUND",
+              "message": "No bill exists yet for this session. A completed session can be polled for billing.",
+              "path": "/api/bills/by-session/{sessionId}"
+            }
+          }
+        }
+      }
+    }
+  }
+}
