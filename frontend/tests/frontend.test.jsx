@@ -40,6 +40,9 @@ test('registers, signs in, filters stations and selects a charging point',async(
   fireEvent.change(screen.getByLabelText('Connector'),{target:{value:'TYPE_2'}});
   fireEvent.change(screen.getByLabelText('Minimum power (kW)'),{target:{value:'20'}});
   fireEvent.click(screen.getByRole('button',{name:'Apply filters'}));
+  await waitFor(()=>expect(screen.getAllByRole('link',{name:/View station/})).toHaveLength(2));
+  fireEvent.change(screen.getByLabelText('Location'),{target:{value:'Levent'}});
+  fireEvent.click(screen.getByRole('button',{name:'Apply filters'}));
   await waitFor(()=>expect(screen.getAllByRole('link',{name:/View station/})).toHaveLength(1));
   fireEvent.click(screen.getByRole('link',{name:/View station/}));
   await screen.findByRole('heading',{name:'Point 101'});

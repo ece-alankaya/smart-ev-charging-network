@@ -3,9 +3,9 @@ export const isMock = import.meta.env?.DEV && import.meta.env.VITE_API_MODE === 
   && import.meta.env.VITE_ENABLE_API_MOCKS === 'true';
 
 export class ApiError extends Error {
-  constructor(status, code, message, requestId) {
+  constructor(status, code, message, requestId, retryAfter = null) {
     super(message);
-    Object.assign(this, { status, code, requestId });
+    Object.assign(this, { status, code, requestId, retryAfter });
   }
 }
 
@@ -27,7 +27,7 @@ export function createClient({ token = () => null, unauthenticated = () => {}, t
       if (!response.ok) {
         throw new ApiError(response.status, data?.code,
           response.status === 403 ? 'You do not have access to this resource.' : data?.message || 'Request failed.',
-          response.headers.get('X-Request-Id') || headers['X-Request-Id']);
+          response.headers.get('X-Request-Id') || headers['X-Request-Id'], response.headers.get('Retry-After'));
       }
       if (data === null) throw new ApiError(502, 'INVALID_RESPONSE', 'The Gateway returned an unexpected response.');
       return { data, status: response.status, location: response.headers.get('Location'),

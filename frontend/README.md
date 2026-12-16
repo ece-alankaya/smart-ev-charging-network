@@ -1,4 +1,4 @@
-# WattWay frontend
+# Watway frontend
 
 Tek React uygulaması, Vite geliştirme sunucusu ve React Router kullanır. Ortak API istemcisi Gateway’e yönelir. Feature modülleri `src/features/`, mock senaryoları `src/mocks/`, ortak tasarım ve gezinme `src/components/` ve `src/styles/` altındadır.
 
@@ -32,11 +32,12 @@ Mock modu yalnızca geliştirmede açılır. MSW, browser worker ile Gateway ist
 2. **Overview ve Stations.** Rezervasyonları, şarj oturumlarını ve faturaları özetle. Konum, konnektör ve minimum güçle istasyonları filtrele. Ayrıntıda teknik durumu ve şarj noktalarını gör.
 3. **Reservations.** Nokta seç, yerel tarih ve saat gir, aralığı kontrol et ve rezervasyon oluştur. Geçmiş ve ayrıntıdan iptal edebilirsin. Teknik kullanılabilirlik ile zaman aralığı müsaitliği ayrı kontrollerdir.
 4. **Charging.** Rezervasyon penceresi açıldığında başlat, oturum durumunu izle ve durdur.
+   Bekleyen işlemlerde otomatik durum kontrolü en fazla 15 takip okuması yapar (varsayılan aralık 2 saniye; daha uzun Retry-After dikkate alınır). Duraklatılmış kontroller elle yeniden başlatılabilir.
 5. **Billing.** Şarj tamamlandıktan sonra fatura hazır olana kadar bekle. Sonucu görüntüle ve simüle ödeme yap.
 
 Bearer JWT bellekte tutulur. Yenileme, logout ve mevcut token ile alınan 401 oturumu temizler. 403 erişim hatası gösterir. Kullanıcı istekleri gerçek modda Gateway’e gider. Frontend dahili servis anahtarı taşımaz.
 
-Stations kartlarındaki yerel WebP görseller yapay zekâyla üretilmiş kurgusal istasyon temsilleridir. [Görsel kaynakları](src/assets/stations/SOURCES.md). Logo ve ikonların son görünümü grup kararıyla belirlenecek.
+Stations kartlarındaki yerel JPEG ve WebP görseller yapay zekâyla üretilmiş kurgusal istasyon temsilleridir. [Görsel kaynakları](src/assets/stations/SOURCES.md). Logo ve ikonların son görünümü grup kararıyla belirlenecek.
 
 ## Test ve build
 
@@ -47,6 +48,6 @@ npm.cmd run build
 npm.cmd audit
 ```
 
-Production çıktı dizini `dist/`. Yerel doğrulamada Node 4/4, Vitest 4/4, build ve npm audit başarılı oldu. [Güncel test raporu](../docs/reservation-test-report.md).
+Production çıktı dizini `dist/`. 16 Aralık 2026 tarihli kaynak kopyasında Node 5/5, Vitest 10/10, build ve npm audit (0 açık) başarılı oldu. Gerçek servislerle uçtan uca çalışma henüz doğrulanmadı. [Güncel test raporu](../docs/reservation-test-report.md).
 
-[Mevcut frontend entegrasyon rehberi](frontend-integration-guide.md) route eşlemeleri ve ekip görevleri için korunmuştur. Rehberin ilk çalışma ortamına ait paket sürümü, lockfile durumu ve çalıştırma engelleri tarihsel bilgidir. Güncel sürümler için manifest ve bu README, sonuçlar için güncel test raporu esas alınır.
+[Mevcut frontend entegrasyon rehberi](frontend-integration-guide.md) route eşlemeleri ve ekip görevleri için korunmuştur. Güncel sürümler için manifest ve bu README, sonuçlar için güncel test raporu esas alınır.

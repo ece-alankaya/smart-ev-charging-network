@@ -16,14 +16,14 @@ export function PendingBill() {
   const path='/api/bills/by-session/'+encodeURIComponent(sessionId);
   const resource=useResource(path), [bill,setBill]=useState(null), [error,setError]=useState(null);
   const poll=useCallback(async signal=>{
-    try {setBill((await api(path,{signal})).data);return false;}
-    catch(failure){if(signal.aborted)return false;if(failure.status===404)return true;setError(failure);return false;}
+    try {const {data}=await api(path,{signal});if(!signal.aborted)setBill(data);return {again:false};}
+    catch(failure){if(signal.aborted)return {again:false};if([404,0,503].includes(failure.status))return {again:true,retryAfter:failure.retryAfter};setError(failure);return {again:false};}
   },[api,path]);
   const waiting=resource.error?.status===404&&!error&&!bill;
-  usePoll(poll,waiting);
+  const polling=usePoll(poll,waiting,{initialRetryAfter:resource.error?.retryAfter});
   if(bill||resource.data)return <Navigate replace to={'/bills/'+(bill||resource.data).id}/>;
   return <><Heading title="Charging bill" description={'Session #'+sessionId}/>
-    {waiting?<Card><h2>Bill pending</h2><p>Your session has ended. The final bill is being prepared.</p><Button onClick={resource.reload}>Check again</Button></Card>:
+    {waiting?<Card><h2>Bill pending</h2><p>{polling==='paused'?'Automatic checks paused. Use Check again to look for your bill.':'Your session has ended. The final bill is being prepared.'}</p><Button onClick={resource.reload}>Check again</Button></Card>:
       error?<ErrorNotice error={error} retry={()=>{setError(null);resource.reload();}}/>:<DataView resource={resource}>{()=>null}</DataView>}</>;
 }
 export function BillDetail() {

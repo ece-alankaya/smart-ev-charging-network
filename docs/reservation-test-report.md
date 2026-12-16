@@ -1,8 +1,23 @@
-# Reservation Service ve Voltline test raporu
+# Reservation Service ve Watway test raporu
 
 Java 21.0.11, Spring Boot 4.0.10, Springdoc 3.0.3 ve PostgreSQL 17.12 ile yerel doğrulama. Backend paketi ayrı reservation_test_db üzerinde çalıştırıldı.
 
-## Son yerel doğrulama
+## Entegrasyon öncesi son kaynak kopyası · 16 Aralık 2026
+
+Can'ın güncel Station arşivindeki seed, DTO ve Gateway kaynakları ile Sude'nin güncel Charging/Billing arşivi karşılaştırıldı. Sadece Reservation branch'inin frontend ve belgeleri güncellendi. Reservation Java kaynakları, migration'lar, backend testleri ve bağımlılık kilit dosyası değişmedi.
+
+| Kontrol | Bu turdaki sonuç |
+|---|---|
+| Node transport/fixture testleri | 5/5 |
+| Vitest/RTL/MSW | 10/10 |
+| Frontend toplam | 15/15; backend ile genel toplam 64/64 |
+| Production build | Başarılı (React Router'ın mevcut `use client` uyarıları devam ediyor) |
+| npm audit | 0 vulnerability |
+| Backend Maven Wrapper | 49/49 - BUILD SUCCESS, 29.681 saniye |
+| PostgreSQL / Docker | Yerel reservation_test_db üzerinde 49 test başarılı |
+| Gerçek servisler / tarayıcı | Yeni sürümün gerçek sistem akışı ve görsel tarayıcı önizlemesi henüz doğrulanmadı |
+
+## Son yerel doğrulama (önceki sürüm)
 
 Aşağıdaki sonuçlar **kullanıcı tarafından sağlanan yerel doğrulama sonuçlarıdır**. Dokümantasyon oturumunda testler, build, audit ve container kontrolleri yeniden çalıştırılmadı.
 

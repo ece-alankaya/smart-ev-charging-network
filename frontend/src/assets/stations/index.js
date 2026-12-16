@@ -4,13 +4,16 @@ import atasehir from './atasehir-mall.jpg';
 import fallback from './default-station.webp';
 
 const stationImages = new Map([
-  ['Levent Hotel Charging Station', { src: levent, alt: 'Electric car plugged into a charger at a modern hotel parking entrance' }],
-  ['Moda Park & Charge', { src: moda, alt: 'Representative view of the Moda coast, with a seaside promenade and green space' }],
-  ['Ataşehir Shopping Mall Charging Station', { src: atasehir, alt: 'Electric car plugged into a charging unit in an indoor shopping mall parking garage' }]
+  ['levent-hotel', { src: levent, alt: 'Electric car plugged into a charger at a modern hotel parking entrance' }],
+  ['moda-coast', { src: moda, alt: 'Representative EV charging area near the Moda coast' }],
+  ['atasehir-mall', { src: atasehir, alt: 'Electric car plugged into a charging unit in an indoor shopping mall parking garage' }]
 ]);
 
+// The current API provides imageKey; stable seed IDs also support older responses.
+const seedImageKeys = new Map([[1, 'levent-hotel'], [2, 'moda-coast'], [3, 'atasehir-mall']]);
 const defaultImage = { src: fallback, alt: 'Representative EV charging point in a landscaped setting' };
 
-export function imageForStation(name) {
-  return stationImages.get(name) ?? defaultImage;
+export function imageForStation(station) {
+  const key = station.imageKey || seedImageKeys.get(Number(station.id));
+  return stationImages.get(key) ?? defaultImage;
 }

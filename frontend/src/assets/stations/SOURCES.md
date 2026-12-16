@@ -1,12 +1,14 @@
 # Station image sources
 
-All four assets are photorealistic illustrations generated with OpenAI ImageGen for WattWay. The three location images were revised using their first versions as landscape references and the original default image as a charger-design reference. No third-party photographs, stock assets, or brand logos were supplied. The images depict fictional charging sites and are not photographs of verified facilities.
+The local assets are generated representative charging-site illustrations, not photographs of verified facilities. The current station cards use the following images, aligned with Station Service's seed IDs and image keys:
 
-| File | Representative subject |
-| --- | --- |
-| karakoy-bosphorus.webp | Waterfront EV parking bays in Karaköy, with Istanbul architecture and a Bosphorus ferry |
-| moda-coast.webp | A landscaped EV car park separated from the Moda waterfront promenade in Kadıköy |
-| eymir-lake.webp | A conceptual upland visitor-entry charging area set back from Lake Eymir and its protected shoreline |
-| default-station.webp | Original generic landscaped EV charging point used when no station image is mapped |
+| File | Station ID / imageKey | Representative subject |
+| --- | --- | --- |
+| levent-hotel.jpg | 1 / levent-hotel | Charging at a hotel parking entrance |
+| moda-coast.webp | 2 / moda-coast | A landscaped EV car park separated from the Moda waterfront promenade |
+| atasehir-mall.jpg | 3 / atasehir-mall | Charging in an indoor shopping mall parking garage |
+| default-station.webp | Fallback | Generic landscaped EV charging point |
 
-All files are shipped locally as 960 × 540 WebP assets. The mapping lives in index.js and uses the display names from the current Stations list. Add an entry when a new station needs a dedicated image.
+The hotel and mall images are JPEG; the Moda and default images are 960 × 540 WebP. CSS displays all four in a 16:9 card with cropping. The mapping in `index.js` uses the API's `imageKey` first, with a seed-ID fallback when the key is absent.
+
+Legacy `karakoy-bosphorus.webp` and `eymir-lake.webp` are earlier ImageGen illustrations retained in the source tree; they are no longer displayed on station cards.

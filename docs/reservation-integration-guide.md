@@ -27,6 +27,12 @@ Aynı kullanıcı tanımlı Docker ağında servis adlarıyla bağlantı kur. Ye
 
 Nokta yoksa 404, geçici erişilemezlikte Reservation 503 verir. Teknik bakım, availability sonucunda `POINT_UNAVAILABLE` nedeni ve oluşturmada 409 üretir. Can ve Ece, nokta 101 üzerinden fiyat, güç ve para birimini karşılaştırmalı. Geçerli/hatalı anahtar, 404, bakım, timeout ve geçici 503’ten toparlanma senaryolarını gerçek Station ile yürütmeli.
 
+### 16 Aralık 2026 sözleşme kontrolü
+
+Can'ın son arşivinde istasyon 1 Levent Hotel, 2 Moda Park & Charge, 3 Ataşehir Shopping Mall; frontend mock verisi artık beş noktanın ID, konnektör, güç, fiyat, para birimi, teknik durumu, konumu ve `imageKey` alanlarıyla eşleşiyor. `PointDto` ve dahili Station yolu Reservation ile uyumlu; Reservation kaynak değişikliği gerekmedi.
+
+Can'ın sağladığı son Gateway arşivinde `spring.cloud.gateway.mvc.routes` anahtarı hâlâ görülüyor. Spring Cloud Gateway Server Web MVC 5.0 yapılandırmasında belgelenen anahtar `spring.cloud.gateway.server.webmvc.routes` olduğundan Can bunu düzeltmeli veya gerçek route testinde eski anahtarın çalıştığını doğrulamalı ([resmî yapılandırma listesi](https://docs.spring.io/spring-cloud-gateway/reference/5.0/configprops.html)). Ayrıca `/api/reservations/**` geniş eşlemesi nedeniyle `validate/start/complete` yollarını Gateway'de açıkça engelleme ve kullanıcıdan gelen `X-Service-Key` başlığını kaldırma kontrolü açık. Reservation'ın kendi JWT ve servis anahtarı koruması devam ediyor. Bu branch diğer servisleri değiştirmiyor.
+
 ## Charging bağlantısı · Sude
 
 | Çağrı | Girdi | Davranış |

@@ -1,6 +1,6 @@
 # COMP301 Smart EV Charging Network
 
-Voltline, araç sürücülerinin bir şarj noktası bulmasını, zaman aralığı ayırmasını, şarj oturumunu izlemesini ve faturayı görüntülemesini amaçlayan dönem projesidir. Rezervasyon, ödemeler ve şarj senaryoları kurgusal örneklerle gösterilir.
+Watway, araç sürücülerinin bir şarj noktası bulmasını, zaman aralığı ayırmasını, şarj oturumunu izlemesini ve faturayı görüntülemesini amaçlayan dönem projesidir. Rezervasyon, ödemeler ve şarj senaryoları kurgusal örneklerle gösterilir.
 
 ## Mimari ve ekip
 
@@ -15,16 +15,16 @@ Voltline, araç sürücülerinin bir şarj noktası bulmasını, zaman aralığ�
 ## Teknolojiler ve klasörler
 
 - Reservation Service, Java 21, Spring Boot 4.0.10, Maven Wrapper, Spring Data JPA, PostgreSQL 17, Flyway, Spring Security, Actuator ve Springdoc OpenAPI kullanır.
-- Voltline frontend, React, Vite, React Router, Fetch, MSW ve Vitest kullanır. RabbitMQ, hedef mimarideki Charging–Billing bağlantısıdır.
+- Watway frontend, React, Vite, React Router, Fetch, MSW ve Vitest kullanır. RabbitMQ, hedef mimarideki Charging–Billing bağlantısıdır.
 - [`reservation-service/`](reservation-service/README.md) servis kaynaklarını, migration’ları, testleri ve Docker dosyalarını içerir.
 - [`frontend/`](frontend/README.md) arayüzü, mock handler’ları, testleri ve yerel istasyon görsellerini içerir.
 - [Test raporu](docs/reservation-test-report.md) yerelde doğrulanan sonuçları, [Reservation entegrasyon rehberi](docs/reservation-integration-guide.md) servisler arası bağlantı planını içerir.
 
 ## Branch ve doğrulama durumu
 
-Bu belge `feature/reservation-service` checkout’unu esas alır. El kitabında Can için `feature/station-service`, Sude için `feature/charging-billing` planlanır. Bu checkout’ta o branch’lerin durumu doğrulanmadı. Birleşik çalışma için ekip kendi feature branch’lerini ve ortak entegrasyon hedefini koordine eder.
+Bu belge `feature/reservation-service` checkout’unu esas alır. El kitabında Can için `feature/station-service`, Sude için `feature/charging-billing` planlanır. 16 Aralık 2026'da sağlanan ekip ZIP dosyaları sözleşme düzeyinde karşılaştırıldı; bu checkout'a diğer servisler alınmadı. Birleşik çalışma için ekip kendi feature branch’lerini ve ortak entegrasyon hedefini koordine eder.
 
-Kullanıcının sağladığı son yerel doğrulamada **57/57 otomatik test** geçti. Frontend production build ve npm audit başarılı. Reservation imajı oluşturuldu, container healthy oldu ve Docker üzerinden Swagger kontrol edildi. Ortak Compose, gerçek servislerle uçtan uca entegrasyon ve RabbitMQ ile gerçek fatura üretimi açık. Logo ve ikonların son tasarımı ekipçe kararlaştırılacak.
+Önceki yerel doğrulamada **57/57 otomatik test** geçti (49 backend, 8 frontend). 16 Aralık 2026 tarihli güncel kaynak kopyasında frontend **15/15 test**, production build ve npm audit başarılı oldu; 49/49 backend testi de başarılı oldu. Genel toplam 64/64. Reservation imajı oluşturuldu, container healthy oldu ve Docker üzerinden Swagger kontrol edildi. Ortak Compose, gerçek servislerle uçtan uca entegrasyon ve RabbitMQ ile gerçek fatura üretimi açık. Logo ve ikonların son tasarımı ekipçe kararlaştırılacak.
 
 Referanslar, hocanın *COMP301 Smart EV Charging Network Semester Project Description (Fall 2026)* yönergesi ve takımın *COMP301 Teknik El Kitabı*dır. Bu belgeler entegrasyon hedeflerini, güncel kaynak ise burada yer alan uygulanmış davranışı belirler.
 

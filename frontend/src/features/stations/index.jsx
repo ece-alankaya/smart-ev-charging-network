@@ -32,7 +32,7 @@ export function Stations() {
         (!criteria.connector || p.connectorType === criteria.connector) && (!criteria.available || p.available) && p.powerKw >= criteria.minimum) }))
         .filter(station => station.matching.length || (!criteria.minimum && !criteria.connector && !criteria.available));
       return filtered.length ? <div className="grid three">{filtered.map(s => <Card key={s.id} className="station-card">
-        <img className="station-art" {...imageForStation(s.name)} width={960} height={540}
+        <img className="station-art" {...imageForStation(s)} width={960} height={540}
           loading="lazy" decoding="async" />
         <h3>{s.name}</h3><p>{s.address}, {s.city}</p><p>{s.matching.length} matching charging points</p>
         <Action to={'/stations/'+s.id} secondary>View station ↗</Action></Card>)}</div> : <Empty title="No stations match">Try changing your filters.</Empty>;
