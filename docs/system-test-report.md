@@ -25,7 +25,7 @@ py -3 scripts/system_integration_test.py --broker-outage
 | M4 otomatik normal senaryo | Başarılı — rezervasyon #3, oturum #2, fatura #2: 3,85 TRY, PAID; 409, 403, idempotency, tek ödeme, eşleşen event ID |
 | M4 RabbitMQ kesinti/kurtarma | Başarılı — rezervasyon #4, oturum #3; broker kapalıyken COMPLETED ve PENDING outbox, fatura 404; yeniden başlatma sonrası fatura #3: 4,20 TRY, PAID, eşleşen event ID |
 | Birleşik backend ve frontend regresyonu | Başarılı (ayrı yeniden çalıştırmalar dahil): 87/87 test, build başarılı, npm audit 0 güvenlik açığı |
-| Ortak CI | İlk çalışma #3: backend Maven dağıtım indirme hatası nedeniyle başlamadı; frontend 15/15, build ve audit başarılı. Düzeltme sonrası #4 (57cbf28) başarılı; M6 ek testleri henüz doğrulanmadı. |
+| Ortak CI | İlk çalışma #3: backend Maven dağıtım indirme hatası nedeniyle başlamadı; frontend 15/15, build ve audit başarılı. Düzeltme sonrası #4 (57cbf28) ve M6 #5 (e418a70) başarılı. Son CI regresyonu 89/89. |
 
 M4 sonuçlarına yalnızca gerçek çalıştırma çıktıları işlenecektir. Önceki bireysel test raporları geçmiş kanıt olarak korunur.
 
@@ -78,6 +78,23 @@ CI logu: https://github.com/ece-alankaya/smart-ev-charging-network/actions/runs/
 
 16 Aralık 2026: kullanıcı tarafından paylaşılan GitHub Actions ekran görüntülerinde Watway CI #4 ve Five backend modules and React regression job'ı başarılıdır. Workflow toplam 2m 7s; job 2m 3s; tüm modülleri build/test adımı 1m 32s. Önceden kurulu Maven doğrulaması ve regresyon adımı geçti. Paylaşılan log parçasında API Gateway 4/4 ve BUILD SUCCESS görüldü. Tüm CI job'ı başarılıdır; CI'daki ayrıntılı test sayıları paylaşılmadığından **87/87 sayısı önceki doğrulanmış yerel toplamı** ifade eder, ayrı CI toplamı iddia edilmemektedir.
 
-### M6 ek Station unit testleri — doğrulama bekleniyor
+### M6 ek Station unit testleri — doğrulandı
 
-StationControllerUnitTest iki yeni JUnit 5/Mockito birim testi içerir: connector ve availability koşullarının aynı charging point üzerinde sağlanması, geçersiz filtrelerin repository erişiminden önce reddedilmesi. Spring veya DB başlatmadan controller filtreleme davranışını sınar. Mevcut beş Station entegrasyon testi korunur; üretim kodu değişmedi. Bu iki ek test henüz çalıştırılmadı; sonraki CI ve/veya yerel regresyon çıktısı alınınca sonuçlar güncellenmelidir.
+StationControllerUnitTest iki yeni JUnit 5/Mockito birim testi içerir: connector ve availability koşullarının aynı charging point üzerinde sağlanması, geçersiz filtrelerin repository erişiminden önce reddedilmesi. Spring veya DB başlatmadan controller filtreleme davranışını sınar. Mevcut beş Station entegrasyon testi korunur; üretim kodu değişmedi. 16 Aralık 2026'da GitHub Actions #5, Station Service için 7/7 test ile başarıyla tamamlandı; iki ek test de doğrulanmış oldu.
+
+### M6 son CI regresyonu — 16 Aralık 2026
+
+[Watway CI run #5 (e418a70)](https://github.com/ece-alankaya/smart-ev-charging-network/actions/runs/49867911343), integration/watway: başarıyla tamamlandı. Workflow 2m 12s, regression job 2m 8s. Kullanıcının sağladığı CI ekran görüntüleri ve REGRESSION SUMMARY çıktısı tüm adımların başarılı olduğunu gösterir.
+
+| Modül / test paketi | Test | Başarılı |
+|---|---:|---:|
+| API Gateway | 4 | 4 |
+| Station Service | 7 | 7 |
+| Reservation Service | 49 | 49 |
+| Charging Service | 9 | 9 |
+| Billing Service | 5 | 5 |
+| Frontend transport (Node) | 5 | 5 |
+| Frontend (Vitest) | 10 | 10 |
+| Toplam | 89 | 89 |
+
+Backend toplamı 74; beş Maven modülünde failures=0, errors=0, skipped=0. Node transport adımı PASS (değişmeyen test dosyasında 5 test); Vitest CI özetinde 2/2 test dosyası ve 10/10 test. npm ci, Vite production build ve npm audit PASS. CI özeti `PASS: ALL MODULES AND FRONTEND` ile sonlandı. Önceki yerel çalıştırmada audit 0 açıklık bildirmiştir; sonraki audit için PASS durumu dışında ayrıntılı sayı iddia edilmez. 87/87 önceki yerel sonuç, 89/89 son CI sonucu; normal uçtan uca senaryo ve RabbitMQ kurtarma senaryosu ayrı yerel kabul testleridir, 89 test sayısına eklenmemiştir.

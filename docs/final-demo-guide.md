@@ -5,7 +5,7 @@ Bu rehber prova ve teslim hazırlığı içindir. M5'teki doğrulanmış ortamı
 
 ## 1. Demo öncesi
 
-- GitHub'da `integration/watway` branch'ının güncel commit'ini ve en son **Watway CI** sonucunu kontrol edin. #4 / 57cbf28 başarılıdır; M6 ek testleri içeren yeni commit için yeniden yeşil sonuç alın.
+- GitHub'da `integration/watway` branch'ının güncel commit'ini ve en son **Watway CI** sonucunu kontrol edin. #4 / 57cbf28 ve #5 / e418a70 başarılıdır (son CI 89/89); teslim edilecek en güncel commit için de yeşil sonucu kontrol edin.
 - Her ekip üyesi kendi servislerinin kodunu, çağrı sözleşmelerini ve testlerini açıp açıklayabilmeli.
 - Docker çalışıyor olsun; 8080–8084 ve 5173 portlarını kontrol edin. Başka projelerin container/volume'larını silmeyin.
 - İlk kurulum için [integration-runbook](integration-runbook.md), mevcut ortam için aşağıdaki komutlar. Mevcut .env.integration ve RSA anahtarlarını koruyun, içeriklerini sunmayın.
@@ -70,7 +70,7 @@ py -3 scripts/system_integration_test.py --broker-outage
 
 Bu testler yeni sentetik kayıtlar üretir; ikinci komut yalnız entegrasyon RabbitMQ'yu geçici durdurur. Canlı kullanıcı demo akışıyla eşzamanlı çalıştırmayın. Kesinti sırasında Charging tamamlanmış, outbox PENDING, fatura henüz yok; restart sonrası bir fatura, bir ödeme, aynı event ID. Zorla kapatılırsa `docker compose --env-file .env.integration start rabbitmq`.
 
-Regresyon: Vite durunca repo kökünde `py -3 scripts/run_regression.py`. 16 Aralık: 72 backend + 15 frontend = 87/87 yerel test; local test senaryoları, build ve audit ayrıca başarılı. CI run #3 Maven ZIP indirme sorunu nedeniyle başarısız olmuş, #4 runner'ın Maven'ı ile başarılı olmuştur. Son M6 test sayısını yalnızca yeni gerçek çıktıdan güncelleyin. Ayrıntılar: [test raporu](system-test-report.md).
+Regresyon: Vite durunca repo kökünde `py -3 scripts/run_regression.py`. 16 Aralık: 72 backend + 15 frontend = 87/87 yerel test; local test senaryoları, build ve audit ayrıca başarılı. CI run #3 Maven ZIP indirme sorunu nedeniyle başarısız olmuş, #4 runner'ın Maven'ı ile başarılı olmuştur. M6 CI #5 (e418a70): 74 backend + 15 frontend = 89/89, failures/errors/skips backend tarafında 0. CI job, frontend build ve audit başarılı. [CI kanıtı](https://github.com/ece-alankaya/smart-ev-charging-network/actions/runs/49867911343). Ayrıntılar: [test raporu](system-test-report.md).
 
 ## 4. Önerilen final sunum akışı (8 slayt)
 
@@ -93,8 +93,9 @@ Süreyi ve konuşmacı paylaşımını ekip/hoca talimatına göre kesinleştiri
 - [x] Ortak local Docker Compose çalıştırması, canlı kullanıcı akışı, DB doğrulaması.
 - [x] Normal E2E ve RabbitMQ outage/recovery, M5 öncesi 87/87 local regression.
 - [x] M5 CI #4 başarılı ve ücretsiz kaynak/local fallback belgeli.
-- [ ] System Design Document, final demo guide, static Gateway auth OpenAPI ve yeni Station unit testleri ekip tarafından incelenip commit/push edilsin.
-- [ ] Yeni CI sonucunu ve Station testlerinin sayısını doğrulayın; gerekiyorsa raporu güncelleyin.
+- [x] System Design Document, final demo guide, static Gateway auth OpenAPI ve yeni Station unit testleri commit/push edildi (e418a70).
+- [ ] Ekip M6 belgelerini ve ek testleri birlikte inceleyip açıklayabilmeli.
+- [x] M6 CI #5 başarılı, Station 7/7 ve regresyon 89/89; sonuçlar test raporuna işlendi.
 - [ ] README'deki çalıştırma/test/limit bilgilerini ve AI disclosure'ı tüm ekip gözden geçirsin.
 - [ ] Ekip katkılarını GitHub anlamlı commit'ler ve gerçek issue/project board kayıtlarıyla doğrulayın; gerçeğe aykırı geçmiş iş kaydı oluşturmayın.
 - [ ] Sırların ve yerel anahtarların Git dışında olduğunu kontrol edin; örnek dosyaları gerçek parola ile doldurmayın.
