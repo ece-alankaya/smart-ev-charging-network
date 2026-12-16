@@ -62,4 +62,4 @@ Referanslar: hocanın *COMP301 Smart EV Charging Network Semester Project Descri
 
 ## AI katkısı
 
-OpenAI araçları Reservation, ortak frontend, testler, Docker, Swagger, entegrasyon yapılandırması ve dokümantasyon hazırlığında kullanıldı. Temsili şarj istasyonu görselleri ImageGen ile oluşturuldu. Ekip kodu incelemekten, davranışını açıklayabilmekten ve gerçek sonuçları doğrulamaktan sorumludur.
+OpenAI araçları, Google Gemini Reservation, ortak frontend, testler, Docker, Swagger, entegrasyon yapılandırması ve dokümantasyon hazırlığında kullanıldı. Temsili şarj istasyonu görselleri ImageGen ile oluşturuldu. Ekip kodu incelemekten, davranışını açıklayabilmekten ve gerçek sonuçları doğrulamaktan sorumludur.
