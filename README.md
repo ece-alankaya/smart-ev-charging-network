@@ -17,6 +17,28 @@ React istemcisi gerçek modda Gateway üzerinden REST API'lerine erişir. Gatewa
 
 Java 21, Spring Boot, Spring Security, Maven Wrapper, PostgreSQL, Flyway, RabbitMQ, React, Vite ve Docker Compose kullanılır. Gerçek yerel sistemi başlatmak için [ortak entegrasyon rehberini](docs/integration-runbook.md) takip edin. Mock frontend için [frontend README](frontend/README.md) kullanılabilir; mock başarıları gerçek servis entegrasyonu kanıtı değildir.
 
+İlk kurulum (repository kökü, Docker açıkken):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\init-integration.ps1
+docker compose --env-file .env.integration config --quiet
+docker compose --env-file .env.integration up -d --build
+docker compose --env-file .env.integration ps
+```
+
+Mevcut .env.integration ve anahtarları yeniden üretmeyin. Ayrı terminalde:
+
+```powershell
+cd frontend
+$env:VITE_API_MODE = 'real'
+$env:VITE_ENABLE_API_MOCKS = 'false'
+$env:VITE_API_BASE_URL = 'http://localhost:8080'
+npm.cmd ci
+npm.cmd run dev
+```
+
+Demo: http://localhost:5173; Gateway: http://localhost:8080/actuator/health. Ön koşullar: Git, Docker Desktop/Compose, Node/npm; yerel regresyon için Python 3 ve Java 21/Maven Wrapper. Ayrıntılı ortam değişkenleri ve durdurma: [çalıştırma rehberi](docs/integration-runbook.md).
+
 ## Belgelendirme ve durum
 
 - [Reservation Service README](reservation-service/README.md) ve [entegrasyon sözleşmeleri](docs/reservation-integration-guide.md)
@@ -28,11 +50,15 @@ Java 21, Spring Boot, Spring Security, Maven Wrapper, PostgreSQL, Flyway, Rabbit
 M3 ve M4 yerel doğrulamaları 16 Aralık 2026 tarihinde `integration/watway` üzerinde tamamlandı. Üç bireysel feature branch ve `main` korunur. Ortak Compose ile gerçek kullanıcı akışı, normal uçtan uca test ve RabbitMQ kesinti/kurtarma testi başarılıdır. Beş backend modülünde 72/72 ve ayrı frontend doğrulamalarında 15/15 test başarıyla tamamlandı. Production frontend build başarılı, npm audit o çalıştırmada 0 güvenlik açığı raporladı.
 
 - [Ortak sistem test raporu](docs/system-test-report.md): 87 otomatik test ve iki gerçek uçtan uca senaryonun sonuçları.
-- [CI ve dağıtım rehberi](docs/deployment.md): ortak GitHub Actions workflow, tekrarlanabilir yerel dağıtım, ücretsiz kaynak koşulları ve demo erişimi. İlk GitHub Actions çalışmasında frontend başarılı, backend Maven dağıtımı indirme hatası nedeniyle başlamadı; CI düzeltmesinin sonucu bekleniyor. Barındırılan bir public demo URL'si yoktur.
+- [CI ve dağıtım rehberi](docs/deployment.md): ortak GitHub Actions workflow, tekrarlanabilir yerel dağıtım, ücretsiz kaynak koşulları ve demo erişimi. İlk GitHub Actions #3 çalışmasındaki Maven indirme hatası düzeltildi; #4 (commit 57cbf28) başarıyla tamamlandı. Barındırılan bir public demo URL'si yoktur.
 
-Yerel testler için repository kökünde `py -3 scripts/run_regression.py` kullanılır (önce çalışan Vite sunucusunu durdurun). Canlı Compose ortamı için `py -3 scripts/system_integration_test.py` ve `py -3 scripts/system_integration_test.py --broker-outage` komutları kullanılır. Ayrıntılar test raporundadır. M6 nihai belge ve demo aşaması henüz tamamlanmadı.
+Yerel testler için repository kökünde `py -3 scripts/run_regression.py` kullanılır (önce çalışan Vite sunucusunu durdurun). Canlı Compose ortamı için `py -3 scripts/system_integration_test.py` ve `py -3 scripts/system_integration_test.py --broker-outage` komutları kullanılır. Ayrıntılar test raporundadır. M6 için [System Design Document](docs/system-design-document.md), [final demo rehberi ve teslim kontrol listesi](docs/final-demo-guide.md) ve [Gateway/Auth OpenAPI sözleşmesi](contracts/openapi/gateway-auth.json) hazırlandı. Station Service'e iki odaklı JUnit/Mockito birim testi eklendi; yeni CI sonucu henüz doğrulanmadı. Ekip incelemesi, final sunumu ve teslim tamamlanmalıdır.
 
 Referanslar: hocanın *COMP301 Smart EV Charging Network Semester Project Description (Fall 2026)* ve takımın *COMP301 Teknik El Kitabı*.
+
+## Bilinen sınırlar
+
+Şarj ve ödeme simüle edilir; istasyon kataloğu seed veridir. Yerel Docker Compose doğrulanmıştır; hosted public demo, fiziksel cihaz entegrasyonu, gerçek ödeme, üretim yükü ve güvenlik değerlendirmesi doğrulanmamıştır. Ücretli kaynak oluşturulmamıştır.
 
 ## AI katkısı
 

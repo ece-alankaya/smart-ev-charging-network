@@ -1,5 +1,7 @@
 # Charging ve Billing test raporu
 
+> Bu belge bireysel geliştirme ve sözleşme geçmişini korur; önceki aşamaların durum ifadeleri tarihsel niteliktedir. Ortak entegrasyonun güncel çalıştırma ve test sonuçları için [entegrasyon rehberi](integration-runbook.md), [sistem test raporu](system-test-report.md) ve [System Design Document](system-design-document.md) esas alınır.
+
 Java 21 hedefiyle iki Maven paketi başarılı. Java 21 doğrulamasında Charging tarafında 9, Billing tarafında 5 test geçti. PostgreSQL 17.12 doğrulaması yerel JDK 27 çalışma zamanı ve Java 21 derleme hedefiyle yapıldı: Charging tarafında 9, Billing tarafında 5 test geçti; iki Flyway migration'ı başarıyla uygulandı.
 
 | Kontrol | Sonuç |

@@ -1,5 +1,7 @@
 # Reservation Service entegrasyon rehberi
 
+> Bu belge bireysel geliştirme ve sözleşme geçmişini korur; önceki aşamaların durum ifadeleri tarihsel niteliktedir. Ortak entegrasyonun güncel çalıştırma ve test sonuçları için [entegrasyon rehberi](integration-runbook.md), [sistem test raporu](system-test-report.md) ve [System Design Document](system-design-document.md) esas alınır.
+
 Bu rehber, Can ve Sude’nin mevcut Reservation Service ile karşılıklı sözleşme testlerini hazırlaması içindir. Gateway, Station, Charging ve Billing gerçek servisleriyle uçtan uca entegrasyon henüz yapılmadı. [Reservation README](../reservation-service/README.md) endpoint durum kodlarını ve yerel çalıştırmayı, [frontend rehberi](../frontend/frontend-integration-guide.md) tarayıcı route eşlemelerini içerir.
 
 ## Servis adresleri ve ağ

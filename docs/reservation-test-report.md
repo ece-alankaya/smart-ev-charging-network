@@ -1,5 +1,7 @@
 # Reservation Service ve Watway test raporu
 
+> Bu belge bireysel geliştirme ve sözleşme geçmişini korur; önceki aşamaların durum ifadeleri tarihsel niteliktedir. Ortak entegrasyonun güncel çalıştırma ve test sonuçları için [entegrasyon rehberi](integration-runbook.md), [sistem test raporu](system-test-report.md) ve [System Design Document](system-design-document.md) esas alınır.
+
 Java 21.0.11, Spring Boot 4.0.10, Springdoc 3.0.3 ve PostgreSQL 17.12 ile yerel doğrulama. Backend paketi ayrı reservation_test_db üzerinde çalıştırıldı.
 
 ## Entegrasyon öncesi son kaynak kopyası · 16 Aralık 2026

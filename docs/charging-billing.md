@@ -1,5 +1,7 @@
 # Charging ve Billing
 
+> Bu belge bireysel geliştirme ve sözleşme geçmişini korur; önceki aşamaların durum ifadeleri tarihsel niteliktedir. Ortak entegrasyonun güncel çalıştırma ve test sonuçları için [entegrasyon rehberi](integration-runbook.md), [sistem test raporu](system-test-report.md) ve [System Design Document](system-design-document.md) esas alınır.
+
 Her servis Java 21, Spring Boot ve kendi PostgreSQL veritabanıyla çalışır. Charging portu 8083, Billing portu 8084. Servisler JWT'yi Gateway'in RSA public key'iyle doğrular. Bir kullanıcı diğer kullanıcının oturumunu veya faturasını sorguladığında 403 alır.
 
 | Yöntem | Yol | Başarı |

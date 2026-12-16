@@ -25,7 +25,7 @@ py -3 scripts/system_integration_test.py --broker-outage
 | M4 otomatik normal senaryo | Başarılı — rezervasyon #3, oturum #2, fatura #2: 3,85 TRY, PAID; 409, 403, idempotency, tek ödeme, eşleşen event ID |
 | M4 RabbitMQ kesinti/kurtarma | Başarılı — rezervasyon #4, oturum #3; broker kapalıyken COMPLETED ve PENDING outbox, fatura 404; yeniden başlatma sonrası fatura #3: 4,20 TRY, PAID, eşleşen event ID |
 | Birleşik backend ve frontend regresyonu | Başarılı (ayrı yeniden çalıştırmalar dahil): 87/87 test, build başarılı, npm audit 0 güvenlik açığı |
-| Ortak CI | İlk çalışma #3: backend Maven dağıtım indirme hatası nedeniyle başlamadı; frontend 15/15, build ve audit başarılı. Düzeltmenin sonucu bekleniyor. |
+| Ortak CI | İlk çalışma #3: backend Maven dağıtım indirme hatası nedeniyle başlamadı; frontend 15/15, build ve audit başarılı. Düzeltme sonrası #4 (57cbf28) başarılı; M6 ek testleri henüz doğrulanmadı. |
 
 M4 sonuçlarına yalnızca gerçek çalıştırma çıktıları işlenecektir. Önceki bireysel test raporları geçmiş kanıt olarak korunur.
 
@@ -73,3 +73,11 @@ Sınırlar: testler örnek veri ve simüle şarj/ödeme kullanır; üretim yük�
 GitHub Actions run 49829770455, 16 Aralık 2026: Java 21 kurulumu, Docker PostgreSQL ve beş test veritabanı oluşturma başarılı. Beş Maven Wrapper çağrısında Maven 3.10.2 dağıtım ZIP'i wget ile indirilemedi; backend test sayısı sıfır ve job başarısızdır. Node transport 5/5, Vitest 10/10, frontend production build ve npm audit (0 güvenlik açığı) CI ortamında başarıyla tamamlandı. Bu yüzden bütün CI başarılı olarak raporlanamaz. GitHub runner'ın kurulu Maven'ı seçen `--system-maven` seçeneği eklendi; testlerin kapsamı, clean verify ve skip/failure kontrolleri korunmuştur. Windows için varsayılan Maven Wrapper akışı değişmemiştir. Yeni workflow sonucu ayrıca kaydedilecektir.
 
 CI logu: https://github.com/ece-alankaya/smart-ev-charging-network/actions/runs/49829770455
+
+### M5 GitHub Actions doğrulaması (#4, commit 57cbf28)
+
+16 Aralık 2026: kullanıcı tarafından paylaşılan GitHub Actions ekran görüntülerinde Watway CI #4 ve Five backend modules and React regression job'ı başarılıdır. Workflow toplam 2m 7s; job 2m 3s; tüm modülleri build/test adımı 1m 32s. Önceden kurulu Maven doğrulaması ve regresyon adımı geçti. Paylaşılan log parçasında API Gateway 4/4 ve BUILD SUCCESS görüldü. Tüm CI job'ı başarılıdır; CI'daki ayrıntılı test sayıları paylaşılmadığından **87/87 sayısı önceki doğrulanmış yerel toplamı** ifade eder, ayrı CI toplamı iddia edilmemektedir.
+
+### M6 ek Station unit testleri — doğrulama bekleniyor
+
+StationControllerUnitTest iki yeni JUnit 5/Mockito birim testi içerir: connector ve availability koşullarının aynı charging point üzerinde sağlanması, geçersiz filtrelerin repository erişiminden önce reddedilmesi. Spring veya DB başlatmadan controller filtreleme davranışını sınar. Mevcut beş Station entegrasyon testi korunur; üretim kodu değişmedi. Bu iki ek test henüz çalıştırılmadı; sonraki CI ve/veya yerel regresyon çıktısı alınınca sonuçlar güncellenmelidir.
