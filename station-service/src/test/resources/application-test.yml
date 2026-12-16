@@ -1,10 +1,10 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/station_test_db
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/station_test_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
   security:
     oauth2:
       resourceserver:
         jwt:
-          public-key-location: file:../local-keys/public.pem
+          public-key-location: ${JWT_PUBLIC_KEY_FILE:file:../local-keys/public.pem}

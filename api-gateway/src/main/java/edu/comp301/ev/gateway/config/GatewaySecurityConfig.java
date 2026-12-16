@@ -42,7 +42,9 @@ public class GatewaySecurityConfig {
                     protected void doFilterInternal(HttpServletRequest request,
                                                     HttpServletResponse response,
                                                     FilterChain filterChain) throws ServletException, IOException {
-                        if (request.getRequestURI().startsWith("/internal/")) {
+                        String path = request.getRequestURI();
+                        if (path.equals("/internal") || path.startsWith("/internal/")
+                                || path.matches("^/api/reservations/[^/]+/(validate|start|complete)/?$")) {
                             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Internal endpoints are not exposed through gateway");
                             return;
                         }
@@ -54,8 +56,10 @@ public class GatewaySecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/stations", "/api/stations/**", "/api/charging-points/**").permitAll()
-                        .requestMatchers("/api/reservations/**", "/api/charging-sessions/**", "/api/bills/**").permitAll()
-                        .requestMatchers("/internal/**").denyAll()
+                        .requestMatchers("/internal/**", "/api/reservations/{id}/validate",
+                                "/api/reservations/{id}/start", "/api/reservations/{id}/complete").denyAll()
+                        .requestMatchers("/api/reservations", "/api/reservations/**",
+                                "/api/charging-sessions/**", "/api/bills/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

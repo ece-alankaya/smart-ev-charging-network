@@ -1,0 +1,176 @@
+name: watway-integration
+
+# Dedicated integration databases and broker, never the existing development/test containers.
+x-postgres: &postgres
+  image: postgres:17-alpine
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+services:
+  auth-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: ${AUTH_DB_USER:-watway_auth}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD}
+    volumes: [auth-data:/var/lib/postgresql/data]
+
+  station-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: station_db
+      POSTGRES_USER: ${STATION_DB_USER:-watway_station}
+      POSTGRES_PASSWORD: ${STATION_DB_PASSWORD:?Set STATION_DB_PASSWORD}
+    volumes: [station-data:/var/lib/postgresql/data]
+
+  reservation-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: reservation_db
+      POSTGRES_USER: ${RESERVATION_DB_USER:-watway_reservation}
+      POSTGRES_PASSWORD: ${RESERVATION_DB_PASSWORD:?Set RESERVATION_DB_PASSWORD}
+    volumes: [reservation-data:/var/lib/postgresql/data]
+
+  charging-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: charging_db
+      POSTGRES_USER: ${CHARGING_DB_USER:-watway_charging}
+      POSTGRES_PASSWORD: ${CHARGING_DB_PASSWORD:?Set CHARGING_DB_PASSWORD}
+    volumes: [charging-data:/var/lib/postgresql/data]
+
+  billing-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: billing_db
+      POSTGRES_USER: ${BILLING_DB_USER:-watway_billing}
+      POSTGRES_PASSWORD: ${BILLING_DB_PASSWORD:?Set BILLING_DB_PASSWORD}
+    volumes: [billing-data:/var/lib/postgresql/data]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-watway_rabbit}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  station-service:
+    build: ./station-service
+    environment:
+      DB_URL: jdbc:postgresql://station-db:5432/station_db
+      DB_USERNAME: ${STATION_DB_USER:-watway_station}
+      DB_PASSWORD: ${STATION_DB_PASSWORD}
+      JWT_PUBLIC_KEY_FILE: file:/keys/public.pem
+      RESERVATION_TO_STATION_KEY: ${RESERVATION_TO_STATION_KEY:?Set RESERVATION_TO_STATION_KEY}
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH:?Set JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      station-db:
+        condition: service_healthy
+
+  reservation-service:
+    build: ./reservation-service
+    environment:
+      DB_URL: jdbc:postgresql://reservation-db:5432/reservation_db
+      DB_USERNAME: ${RESERVATION_DB_USER:-watway_reservation}
+      DB_PASSWORD: ${RESERVATION_DB_PASSWORD}
+      JWT_PUBLIC_KEY_FILE: /keys/public.pem
+      STATION_SERVICE_URL: http://station-service:8081
+      RESERVATION_TO_STATION_KEY: ${RESERVATION_TO_STATION_KEY}
+      CHARGING_TO_RESERVATION_KEY: ${CHARGING_TO_RESERVATION_KEY:?Set CHARGING_TO_RESERVATION_KEY}
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      reservation-db:
+        condition: service_healthy
+      station-service:
+        condition: service_healthy
+
+  charging-service:
+    build: ./charging-service
+    environment:
+      DB_URL: jdbc:postgresql://charging-db:5432/charging_db
+      DB_USERNAME: ${CHARGING_DB_USER:-watway_charging}
+      DB_PASSWORD: ${CHARGING_DB_PASSWORD}
+      JWT_PUBLIC_KEY_FILE: /keys/public.pem
+      RESERVATION_SERVICE_URL: http://reservation-service:8082
+      CHARGING_TO_RESERVATION_KEY: ${CHARGING_TO_RESERVATION_KEY}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-watway_rabbit}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+    ports: ["127.0.0.1:8083:8083"]
+    depends_on:
+      charging-db:
+        condition: service_healthy
+      reservation-service:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  billing-service:
+    build: ./billing-service
+    environment:
+      DB_URL: jdbc:postgresql://billing-db:5432/billing_db
+      DB_USERNAME: ${BILLING_DB_USER:-watway_billing}
+      DB_PASSWORD: ${BILLING_DB_PASSWORD}
+      JWT_PUBLIC_KEY_FILE: /keys/public.pem
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-watway_rabbit}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+    ports: ["127.0.0.1:8084:8084"]
+    depends_on:
+      billing-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      DB_URL: jdbc:postgresql://auth-db:5432/auth_db
+      DB_USERNAME: ${AUTH_DB_USER:-watway_auth}
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      JWT_PRIVATE_KEY_FILE: file:/keys/private.pem
+      JWT_PUBLIC_KEY_FILE: file:/keys/public.pem
+      STATION_SERVICE_URL: http://station-service:8081
+      RESERVATION_SERVICE_URL: http://reservation-service:8082
+      CHARGING_SERVICE_URL: http://charging-service:8083
+      BILLING_SERVICE_URL: http://billing-service:8084
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+    volumes:
+      - "${JWT_PUBLIC_KEY_PATH}:/keys/public.pem:ro"
+      - "${JWT_PRIVATE_KEY_PATH:?Set JWT_PRIVATE_KEY_PATH}:/keys/private.pem:ro"
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      station-service:
+        condition: service_healthy
+      reservation-service:
+        condition: service_healthy
+      charging-service:
+        condition: service_healthy
+      billing-service:
+        condition: service_healthy
+
+volumes:
+  auth-data:
+  station-data:
+  reservation-data:
+  charging-data:
+  billing-data:
+  rabbit-data:

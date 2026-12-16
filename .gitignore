@@ -75,3 +75,4 @@ Thumbs.db
 # Additional shared rules
 local-keys/
 out/
+!.env.charging-billing.example

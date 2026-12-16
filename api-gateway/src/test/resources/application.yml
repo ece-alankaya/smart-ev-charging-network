@@ -1,16 +1,16 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/auth_test_db
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/auth_test_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
   security:
     oauth2:
       resourceserver:
         jwt:
-          public-key-location: file:../local-keys/public.pem
+          public-key-location: ${JWT_PUBLIC_KEY_FILE:file:../local-keys/public.pem}
 
 gateway:
   cors:
     allowed-origin: http://localhost:5173
   jwt:
-    private-key-location: file:../local-keys/private.pem
+    private-key-location: ${JWT_PRIVATE_KEY_FILE:file:../local-keys/private.pem}

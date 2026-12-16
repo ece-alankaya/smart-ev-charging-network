@@ -1,0 +1,69 @@
+# M4 — Ortak sistem testleri
+
+## M3 yerel çalışma kanıtları (16 Aralık 2026)
+
+Kullanıcının bilgisayarındaki Docker Compose çalıştırmasında beş backend imajı derlendi ve 11 container healthy oldu. 8080 portunu kullanan Oracle XE Listener geçici durduruldu; belge ve Compose'daki 8080 portu korundu. Yerel ortam scripti ilk çalıştırmada eksik değişken yazdığı için düzeltildi ve 17 değişken ile Compose config doğrulandı.
+
+Tarayıcıda gerçek modda Auth, Station, Reservation, Charging ve Billing ekranları çalıştı. Reservation #1 süresi dolunca EXPIRED göründü. Reservation #2 point 105 için 17:40–18:10 aralığında CONFIRMED oldu; oturum #1 ACTIVE oldu, durduruldu, fatura #1 UNPAID ve ardından PAID olarak gösterildi. Enerji 1,45 kWh, fiyat 11 TRY/kWh, fatura 15,95 TRY; hesap uyuşuyor. Fiziksel şarj ve ödeme simüle, servisler ve veritabanları gerçek. Bu sonuçlar kullanıcı tarafından sağlanan terminal çıktıları ve ekran görüntülerine dayanır.
+
+## M4 tekrar edilebilir yerel kabul testleri
+
+Repository kökünde çalışan 11 container ve Python 3 gerekir. Testler yeni sentetik kullanıcı, rezervasyon, şarj ve ödeme kayıtları oluşturur. Ayrı entegrasyon volume'larını kullanır; silme işlemi yapmaz. Test süresince başka bir kullanıcı aynı yerel sistemi kullanmamalıdır.
+
+```powershell
+py -3 scripts/system_integration_test.py
+py -3 scripts/system_integration_test.py --broker-outage
+```
+
+İlk senaryo Gateway üzerinden JWT, kullanıcı sahipliği, dahili yolların engellenmesi, çakışma, idempotent rezervasyon/şarj, uçtan uca fatura ve ödeme ile olay/ödeme kayıtlarını kontrol eder. İkinci senaryo aynı akış sırasında yalnızca entegrasyon RabbitMQ container'ını geçici durdurur, tamamlanmış şarj için PENDING outbox ve henüz oluşmamış faturayı doğrular, broker'ı yeniden başlatır ve aynı olayın tüketilip tek ödemenin kaydedilmesini kontrol eder. Hata durumunda broker yeniden başlatılır. Zorla terminal kapatılırsa elle `docker compose --env-file .env.integration start rabbitmq` çalıştırın.
+
+## Sonuçlar
+
+| Kontrol | Durum |
+|---|---|
+| M3 canlı arayüz akışı | Başarılı (kullanıcı ekran görüntüleri) |
+| M4 otomatik normal senaryo | Başarılı — rezervasyon #3, oturum #2, fatura #2: 3,85 TRY, PAID; 409, 403, idempotency, tek ödeme, eşleşen event ID |
+| M4 RabbitMQ kesinti/kurtarma | Başarılı — rezervasyon #4, oturum #3; broker kapalıyken COMPLETED ve PENDING outbox, fatura 404; yeniden başlatma sonrası fatura #3: 4,20 TRY, PAID, eşleşen event ID |
+| Birleşik backend ve frontend regresyonu | Başarılı (ayrı yeniden çalıştırmalar dahil): 87/87 test, build başarılı, npm audit 0 güvenlik açığı |
+| Ortak CI | M5 workflow hazırlandı; GitHub Actions çalıştırması henüz doğrulanmadı |
+
+M4 sonuçlarına yalnızca gerçek çalıştırma çıktıları işlenecektir. Önceki bireysel test raporları geçmiş kanıt olarak korunur.
+
+## M3 veritabanı doğrulaması
+
+16 Aralık 2026 kullanıcı terminal çıktısında Reservation DB'de #1 EXPIRED, #2 COMPLETED ve charging_session_id=1; Charging DB'de oturum #1 reservation_id=2, COMPLETED ve 1.450 kWh; Billing DB'de fatura #1 session_id=1, 15.95 TRY ve PAID doğrulandı.
+
+## Birleşik regresyon
+
+```powershell
+py -3 scripts/run_regression.py
+```
+
+Bunun için Docker, Python 3, Java (21 hedefi), Maven Wrapper ve Node/npm gerekir. Script benzersiz adlı, loopback 55432 portunu kullanan geçici PostgreSQL container'ında her backend modülü için ayrı test veritabanı oluşturur. Test bitince sadece kendi container'ını durdurur ve geçici test anahtarlarını kaldırır. Entegrasyon ve önceki kişisel veritabanlarına bağlanmaz. Beş Maven Wrapper test paketi, Node transport, Vitest, Vite build ve npm audit çalıştırılır. Sonuçlar ayrı ayrı raporlanır; herhangi bir test hatası veya skip başarısız olarak bildirilir. Port çakışmasında `--db-port 55433` gibi başka boş bir loopback portu seçilebilir. Test şifreleri ve anahtarlar ekrana basılmaz.
+
+### 16 Aralık 2026 — gerçek regresyon sonuçları
+
+| Modül / test paketi | Test | Başarılı | Hata / failure | Skip |
+|---|---:|---:|---:|---:|
+| API Gateway | 4 | 4 | 0 | 0 |
+| Station Service | 5 | 5 | 0 | 0 |
+| Reservation Service | 49 | 49 | 0 | 0 |
+| Charging Service | 9 | 9 | 0 | 0 |
+| Billing Service | 5 | 5 | 0 | 0 |
+| Frontend transport (Node) | 5 | 5 | 0 | 0 |
+| Frontend (Vitest) | 10 | 10 | 0 | 0 |
+| Toplam | 87 | 87 | 0 | 0 |
+
+Beş backend modülünde Maven BUILD SUCCESS alındı. Regression scriptinin ilk frontend adımı Windows'ta açık Vite/esbuild işlemlerinin kilitlediği dosyalar nedeniyle npm ci EPERM ile başarısız oldu. Bu kod/test hatası değildir; yalnızca ilgili Vite ve esbuild işlemleri kapatıldı. Ardından aynı kaynak ağacında npm ci, Node transport (5/5), Vitest (10/10), Vite production build ve npm audit ayrı ayrı başarıyla çalıştırıldı. Audit çalıştırıldığı anda 0 bilinen güvenlik açığı raporladı. Vite ve Node uyarıları build veya testleri engellemedi. **87/87**, bu backend ve frontend çalıştırmalarının toplamıdır; ilk script çalıştırmasının tamamı başarılı olarak gösterilmemektedir. İki gerçek uçtan uca senaryo yukarıda ayrıca raporlanmıştır.
+
+Windows'ta regresyon öncesi Vite terminalini Ctrl+C ile durdurun; npm ci çalışırken proje dosyalarını kullanan başka Node işlemi kalmamalıdır. Gerekirse frontend klasöründe aşağıdaki kontrolleri ayrı çalıştırın:
+
+```powershell
+npm.cmd ci
+node --test tests/transport.node.js
+npm.cmd test
+npm.cmd run build
+npm.cmd audit
+```
+
+Sınırlar: testler örnek veri ve simüle şarj/ödeme kullanır; üretim yükü, fiziksel donanım ve gerçek ödeme test edilmemiştir. CI sonucu, hosted deployment ve gelecekteki bağımlılık güvenliği için yerel sonuçlar kanıt olarak sunulamaz.

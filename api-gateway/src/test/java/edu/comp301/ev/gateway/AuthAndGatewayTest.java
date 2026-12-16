@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -81,5 +82,23 @@ class AuthAndGatewayTest {
     void internalRoutes_areBlockedWith403() throws Exception {
         mockMvc.perform(get("/internal/charging-points/101"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void internalReservationRoutes_areBlockedWith403() throws Exception {
+        mockMvc.perform(get("/api/reservations/1/validate")
+                        .header("X-Service-Key", "untrusted"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/reservations/1/start"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/reservations/1/complete"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void protectedUserRoutes_requireJwtAtGateway() throws Exception {
+        mockMvc.perform(get("/api/reservations/me")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/charging-sessions/me")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/bills/me")).andExpect(status().isUnauthorized());
     }
 }
