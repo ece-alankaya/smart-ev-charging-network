@@ -39,4 +39,7 @@ jobs:
       - name: Verify preinstalled Maven
         run: mvn --version
       - name: Build and test all modules with isolated PostgreSQL
-        run: python3 scripts/run_regression.py --system-maven
+        run: |
+          docker pull public.ecr.aws/docker/library/postgres:17-alpine
+          docker tag public.ecr.aws/docker/library/postgres:17-alpine postgres:17-alpine
+          python3 scripts/run_regression.py --system-maven
